@@ -10,17 +10,38 @@
 <link rel="icon" type="image/png" sizes="16x16" href="assets/images/favicon/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/images/favicon/apple-touch-icon.png">
 <meta name="theme-color" content="#0A1F44">
-<!-- TODO: ganti setelah domain final -->
-<link rel="canonical" href="https://www.contoh-domain.com/">
+<!-- TODO: ganti setelah domain final dikonfirmasi user (menunggu konfirmasi domain) -->
+<link rel="canonical" href="https://bengkellevi.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bengkel Levi – Servis dan Perbaikan Mobil">
 <meta property="og:description" content="Bengkel terpercaya dengan teknisi berpengalaman, suku cadang berkualitas, harga transparan, dan layanan lengkap servis mobil.">
-<meta property="og:image" content="assets/images/banners/og-image.png">
+<meta property="og:url" content="https://bengkellevi.vercel.app/">
+<meta property="og:locale" content="id_ID">
+<meta property="og:image" content="https://bengkellevi.vercel.app/assets/images/banners/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image" content="https://bengkellevi.vercel.app/assets/images/banners/og-image.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bengkel Levi – Servis dan Perbaikan Mobil">
+<meta name="twitter:description" content="Servis dan perbaikan mobil di Pontianak. Hubungi lewat WhatsApp.">
+<meta name="twitter:image" content="https://bengkellevi.vercel.app/assets/images/banners/og-image.jpg">
+<meta name="geo.region" content="ID-KB">
+<meta name="geo.placename" content="Pontianak">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "Bengkel Levi",
+  "telephone": "+6287811128333",
+  "url": "https://bengkellevi.vercel.app/",
+  "geo": { "@type": "GeoCoordinates", "latitude": 0.0052795, "longitude": 109.3213293 }
+}
+</script>
+<!-- TODO: koordinat geo belum diverifikasi. JSON-LD dibatasi 4 field: name, telephone, url, geo. -->
 </head>
 <body>
 
@@ -34,7 +55,7 @@
     <li><a href="#beranda">Beranda</a></li>
     <li><a href="#tentang">Tentang</a></li>
     <li><a href="#layanan">Layanan</a></li>
-    <li><a href="#galeri">Galeri</a></li>
+    <!-- Menu Galeri ditunda sebagai PR terpisah: disembunyikan dari publik. -->
     <li><a href="#kontak">Kontak</a></li>
    </ul>
   </nav>
@@ -57,8 +78,10 @@
  </div>
  <div class="info">
   <div class="wrap">
-   <div><b>Jam buka</b><span>Senin–Sabtu, 08.00–17.00</span></div>
-   <div><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
+   <!-- Hari buka belum ditetapkan user: disembunyikan dari publik. Jam dari data user. -->
+   <div><b>Jam buka</b><span>08.00–17.00</span></div>
+   <!-- Alamat final belum ada: disembunyikan dari publik, teks tidak diganti. -->
+   <div hidden aria-hidden="true"><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
    <div><b>Telepon</b><a href="tel:+6287811128333">087811128333</a></div>
   </div>
  </div>
@@ -97,8 +120,8 @@
  </div>
 </section>
 
-<!-- Galeri -->
-<section id="galeri" class="alt">
+<!-- Galeri: ditunda sebagai PR terpisah. Menu dan section disembunyikan dari publik, foto tidak dioptimalkan. -->
+<section id="galeri" class="alt" hidden aria-hidden="true">
  <div class="wrap">
   <div class="head"><h2>Galeri Kegiatan</h2><p>Klik foto untuk memperbesar.</p></div>
   <!-- Untuk foto asli: letakkan di assets/images/ lalu tambahkan <img src="assets/images/galeri-1.jpg" alt="..." loading="lazy"> di dalam tombol -->
@@ -119,9 +142,11 @@
   <div>
    <div class="head" style="margin-bottom:12px"><h2>Kontak</h2></div>
    <div class="rows">
-    <div><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
-    <div><b>Jam operasional</b><span>Senin–Sabtu, 08.00–17.00</span></div>
-    <div><b>WhatsApp</b><a data-wa href="#">6287811128333</a></div>
+    <!-- Alamat final belum ada: disembunyikan dari publik, teks tidak diganti. -->
+    <div hidden aria-hidden="true"><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
+    <!-- Hari buka belum ditetapkan user: disembunyikan dari publik. -->
+    <div><b>Jam operasional</b><span>08.00–17.00</span></div>
+    <div><b>WhatsApp</b><a data-wa href="#">0878-1112-8333</a></div>
    </div>
    <!-- Peta: untuk menyematkan, pakai Bagikan > Sematkan peta di Google Maps lalu tempel <iframe> di sini -->
    <a class="btn btn-gold" href="https://maps.app.goo.gl/GsUKcRPkDSxs4SqL7" target="_blank" rel="noopener">Buka di Google Maps</a>
