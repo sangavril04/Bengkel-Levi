@@ -1,0 +1,15 @@
+# Dependensi
+node_modules/
+
+# Arsip paket zip
+*.zip
+
+# Metadata Vercel
+.vercel/
+
+# File OS
+.DS_Store
+
+# Log
+*.log
+logs/

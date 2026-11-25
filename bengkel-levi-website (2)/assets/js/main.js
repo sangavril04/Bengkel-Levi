@@ -1,7 +1,7 @@
 /* ===== Bengkel Levi – main.js ===== */
 (function () {
-  // GANTI nomor WhatsApp bengkel (format internasional, tanpa + atau 0 di depan)
-  var WA = '6281234567890';
+  // Nomor WhatsApp bengkel (format internasional, tanpa + atau 0 di depan)
+  var WA = '6287811128333';
   var wa = function (t) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t); };
 
   // Tombol WhatsApp (hero & mengambang)
