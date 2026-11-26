@@ -23,6 +23,16 @@ p{margin:0}
 .btn-line{border-color:rgba(255,255,255,.4);color:#fff}
 .btn-line:hover{background:rgba(255,255,255,.1)}
 
+/* Kontak: btn-line di background terang/gelap (bukan hero gradient) */
+#kontak .btn-line{border-color:var(--muted);color:var(--text);background:transparent}
+#kontak .btn-line:hover{background:var(--alt);border-color:var(--gold);color:var(--gold)}
+@media (prefers-color-scheme:dark){
+  #kontak .btn-line{border-color:var(--line);color:var(--text)}
+  #kontak .btn-line:hover{background:var(--alt);border-color:var(--gold);color:var(--gold)}
+}
+:root[data-theme="dark"] #kontak .btn-line{border-color:var(--line);color:var(--text)}
+:root[data-theme="dark"] #kontak .btn-line:hover{background:var(--alt);border-color:var(--gold);color:var(--gold)}
+
 /* navigasi tetap */
 header{position:fixed;inset:0 0 auto 0;z-index:30;padding-top:env(safe-area-inset-top,0px);background:var(--navy);box-shadow:0 1px 0 rgba(255,106,0,.35)}
 .nav{height:68px;display:flex;align-items:center;justify-content:space-between}
