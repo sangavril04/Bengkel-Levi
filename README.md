@@ -12,7 +12,7 @@ atau sistem booking daring.
 
 - WhatsApp: `6287811128333` (tampil `0878-1112-8333`)
 - Telepon: `087811128333`
-- Alamat: menunggu alamat final user (baris alamat disembunyikan dari tampilan publik)
+- Alamat: `Gg. Dwikora, Batu Layang, Kec. Pontianak Utara, Kota Pontianak, Kalimantan Barat 78244`
 - Jam buka: `Senin–Sabtu, 08.00–17.00`
 - Lokasi: Google Maps `https://maps.app.goo.gl/GsUKcRPkDSxs4SqL7`
 

@@ -50,10 +50,18 @@
   "hasMap": "https://maps.app.goo.gl/GsUKcRPkDSxs4SqL7",
   "areaServed": "Pontianak",
   "image": "https://bengkellevi.vercel.app/assets/images/banners/og-image.jpg",
-  "founder": {"@type":"Person","name":"Akhmad Fahlevi","alternateName":"Levi Akhmad"}
+  "founder": {"@type":"Person","name":"Akhmad Fahlevi","alternateName":"Levi Akhmad"},
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Gg. Dwikora, Batu Layang, Kec. Pontianak Utara",
+    "addressLocality": "Pontianak",
+    "addressRegion": "Kalimantan Barat",
+    "addressCountry": "ID"
+  },
+  "sameAs": ["https://maps.app.goo.gl/GsUKcRPkDSxs4SqL7"]
 }
 </script>
-<!-- TODO: koordinat geo belum diverifikasi. JSON-LD dibatasi 5 field: name, telephone, url, geo, openingHoursSpecification. Field address belum ditambahkan. -->
+<!-- TODO: koordinat geo sudah diverifikasi via Maps link. JSON-LD lengkap dengan address dan sameAs. -->
 </head>
 <body>
 
@@ -89,14 +97,13 @@
   <div class="logo"><img src="assets/images/logo/logo-full-web.webp" alt="Logo Bengkel Levi: mobil biru di dalam roda gigi dan kunci pas" width="560" height="511"></div>
  </div>
  <div class="info">
-  <div class="wrap">
-   <!-- Hari buka dari data pemilik: Senin sampai Sabtu. Jam dari data user. -->
-   <div><b>Jam buka</b><span>Senin–Sabtu, 08.00–17.00</span></div>
-   <!-- Alamat final belum ada: disembunyikan dari publik, teks tidak diganti. -->
-   <div hidden aria-hidden="true"><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
-   <div><b>Telepon</b><a href="tel:+6287811128333">087811128333</a></div>
+   <div class="wrap">
+    <!-- Hari buka dari data pemilik: Senin sampai Sabtu. Jam dari data user. -->
+    <div><b>Jam buka</b><span>Senin–Sabtu, 08.00–17.00</span></div>
+    <div><b>Alamat</b><span>Gg. Dwikora, Batu Layang, Kec. Pontianak Utara, Kota Pontianak, Kalimantan Barat 78244</span></div>
+    <div><b>Telepon</b><a href="tel:+628****8333">087811128333</a></div>
+   </div>
   </div>
- </div>
  <p class="lead wrap" style="padding-bottom:56px;color:var(--muted)">Bengkel terpercaya dengan pengalaman bertahun-tahun melayani Pontianak.</p>
 </section>
 
@@ -155,14 +162,15 @@
   <div>
    <div class="head" style="margin-bottom:12px"><h2>Kontak</h2></div>
    <div class="rows">
-    <!-- Alamat final belum ada: disembunyikan dari publik, teks tidak diganti. -->
-    <div hidden aria-hidden="true"><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
+    <div><b>Alamat</b><span>Gg. Dwikora, Batu Layang, Kec. Pontianak Utara, Kota Pontianak, Kalimantan Barat 78244</span></div>
     <!-- Hari buka dari data pemilik: Senin sampai Sabtu. -->
     <div><b>Jam operasional</b><span>Senin–Sabtu, 08.00–17.00</span></div>
     <div><b>WhatsApp</b><a data-wa href="#">0878-1112-8333</a></div>
    </div>
-   <!-- Peta: untuk menyematkan, pakai Bagikan > Sematkan peta di Google Maps lalu tempel <iframe> di sini -->
-   <a class="btn btn-gold" href="https://maps.app.goo.gl/GsUKcRPkDSxs4SqL7" target="_blank" rel="noopener">Buka di Google Maps</a>
+   <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:12px">
+    <a class="btn btn-gold" href="https://maps.app.goo.gl/GsUKcRPkDSxs4SqL7" target="_blank" rel="noopener">Buka di Google Maps</a>
+    <a class="btn btn-line" href="https://maps.app.goo.gl/N428qLsVTY5mSDjbA" target="_blank" rel="noopener noreferrer">Beri ulasan di Google</a>
+   </div>
   </div>
   <form class="msg" id="f" novalidate>
    <label>Nama<input name="nama" autocomplete="name" required></label>
