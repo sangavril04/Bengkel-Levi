@@ -17,8 +17,9 @@ p{margin:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:var(--r);border:1.5px solid transparent;font:600 16px var(--f);text-decoration:none;cursor:pointer;transition:background .2s,transform .15s,box-shadow .2s}
 .btn:active{transform:scale(.98)}
-.btn-gold{background:var(--gold);color:#fff}
-.btn-gold:hover{background:#e65f00;box-shadow:0 6px 18px -6px rgba(255,106,0,.7)}
+.btn-gold{background:var(--gold);color:#111827}
+.btn-gold:hover{background:#e65f00;color:#111827;box-shadow:0 6px 18px -6px rgba(255,106,0,.7)}
+.btn-gold:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .btn-line{border-color:rgba(255,255,255,.4);color:#fff}
 .btn-line:hover{background:rgba(255,255,255,.1)}
 
@@ -38,11 +39,14 @@ nav a:hover,nav a.on{color:#fff;border-color:var(--gold)}
 
 /* beranda */
 .hero{background:linear-gradient(135deg,#0A1F44 0%,#111827 100%);color:#fff;padding:calc(68px + 64px + env(safe-area-inset-top,0px)) 0 0}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-bottom:64px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-bottom:64px}.hero .wrap > *{min-width:0}
 .hero h1{font-size:clamp(34px,5vw,54px);font-weight:600}
 .hero .sub{color:#c9d4ee;font-size:19px;margin:18px 0 30px;max-width:30em}
-.cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero .logo{max-width:440px;justify-self:center}
+.cta{flex-direction:column;gap:12px;align-items:center;width:100%}
+.cta a{width:100%}
+@media (max-width:860px){
+  .hero .logo{max-width:200px;max-height:180px}
+}
 .hero .wrap>*{animation:in .8s cubic-bezier(.2,.8,.2,1) both}
 .hero .wrap>*:last-child{animation-delay:.15s}
 @keyframes in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
@@ -56,6 +60,10 @@ nav a:hover,nav a.on{color:#fff;border-color:var(--gold)}
 
 /* bagian umum */
 section{padding:84px 0}
+@media (max-width:860px){
+  #tentang{padding-bottom:24px}
+  #kontak{padding-top:24px}
+}
 .alt{background:var(--alt)}
 .head{margin-bottom:40px;max-width:34em}
 .head:before{content:"";display:block;width:48px;height:3px;background:var(--gold);margin-bottom:16px}
@@ -95,12 +103,12 @@ section{padding:84px 0}
 }
 
 /* tentang */
-.about{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.about > *{min-width:0}
 .about p{color:var(--muted);margin-top:12px}
 .about ul{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
 .about li{display:flex;gap:12px;align-items:flex-start;font-weight:500}
 .about li:before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border-radius:50%;background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%23D4A84B' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.about .pic{background:linear-gradient(135deg,#0A1F44,#111827);border-radius:16px;padding:32px;box-shadow:0 20px 40px -20px rgba(10,31,68,.5)}.about .pic img{margin-inline:auto;max-width:380px}
+.about .pic{min-width:0;max-width:100%;background:linear-gradient(135deg,#0A1F44,#111827);border-radius:16px;padding:32px;box-shadow:0 20px 40px -20px rgba(10,31,68,.5)}.about .pic img{width:100%;max-width:380px;margin-inline:auto;}
 
 /* galeri */
 .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -115,7 +123,7 @@ dialog img{width:100%;aspect-ratio:4/3;object-fit:cover}
 dialog form{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;gap:12px}
 
 /* kontak */
-.contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+.contact{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}.contact > *{min-width:0}
 .rows{display:grid;gap:18px;margin:8px 0 24px}
 .rows b{display:block;font-weight:600}
 .rows a{color:inherit}
@@ -127,10 +135,17 @@ textarea{min-height:110px;resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(11,94,215,.2)}
 .msg .btn{background:var(--navy);color:#fff}
 .msg .btn:hover{background:var(--blue)}
+@media (prefers-color-scheme:dark){
+  .msg .btn{background:#111827;color:#fff}
+  .msg .btn:hover{background:#1f2937}
+}
 .status{font-size:14px;color:var(--muted);min-height:1.4em}
 
 footer{background:var(--navy);color:#b9c4e0;padding:30px 0;font-size:15px;border-top:3px solid var(--gold)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}footer img{height:44px;width:auto}
+@media (max-width:860px){
+  footer{padding-bottom:calc(30px + 70px)}
+}
 
 /* WhatsApp mengambang */
 .wa{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:10px;height:56px;padding:0 20px 0 16px;border-radius:999px;background:#25D366;color:#073b1a;font:600 16px var(--f);text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.45);transition:transform .2s}
@@ -143,7 +158,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   nav.open{max-height:340px}
   nav ul{flex-direction:column;gap:0;padding:6px 20px 18px}
   nav a{display:block;padding:14px 0;font-size:17px;border-bottom:0}
-  .hero .wrap,.about,.contact{grid-template-columns:1fr}
+  .hero .wrap,.about,.contact{grid-template-columns:minmax(0,1fr)}
+  .hero .wrap > *,.about > *,.contact > *{min-width:0}
   .hero{padding-top:calc(68px + 36px + env(safe-area-inset-top,0px))}
   .hero .logo{max-width:300px}
   .info .wrap{grid-template-columns:1fr;gap:12px}
@@ -151,5 +167,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   .gal{grid-template-columns:1fr 1fr}
   section{padding:60px 0}
 }
-@media (max-width:520px){.grid3{grid-template-columns:1fr}.wa span{display:none}.wa{padding:0 16px}}
+@media (max-width:520px){
+  .grid3{grid-template-columns:minmax(0,1fr)}
+  .wa span{display:none}
+  .wa{padding:0 16px}
+}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
