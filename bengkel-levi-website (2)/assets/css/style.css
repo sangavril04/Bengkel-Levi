@@ -133,12 +133,13 @@ label{display:grid;gap:6px;font-weight:500;font-size:15px}
 input,textarea{min-height:48px;padding:12px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font:400 16px var(--f);transition:border-color .2s,box-shadow .2s}
 textarea{min-height:110px;resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(11,94,215,.2)}
-.msg .btn{background:var(--navy);color:#fff}
-.msg .btn:hover{background:var(--blue)}
+.msg .btn{background:var(--gold);color:#111827}
+.msg .btn:hover{background:#e65f00;color:#111827;box-shadow:0 6px 18px -6px rgba(255,106,0,.7)}
 @media (prefers-color-scheme:dark){
-  .msg .btn{background:#111827;color:#fff}
-  .msg .btn:hover{background:#1f2937}
+  .msg .btn{background:var(--gold);color:#111827}
+  .msg .btn:hover{background:#e65f00;color:#111827;box-shadow:0 6px 18px -6px rgba(255,106,0,.7)}
 }
+.msg .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 .status{font-size:14px;color:var(--muted);min-height:1.4em}
 
 footer{background:var(--navy);color:#b9c4e0;padding:30px 0;font-size:15px;border-top:3px solid var(--gold)}
