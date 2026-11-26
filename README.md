@@ -13,7 +13,7 @@ atau sistem booking daring.
 - WhatsApp: `6287811128333` (tampil `0878-1112-8333`)
 - Telepon: `087811128333`
 - Alamat: menunggu alamat final user (baris alamat disembunyikan dari tampilan publik)
-- Jam buka: `08.00–17.00` (hari buka belum ditentukan user, jadi tidak ditampilkan)
+- Jam buka: `Senin–Sabtu, 08.00–17.00`
 - Lokasi: Google Maps `https://maps.app.goo.gl/GsUKcRPkDSxs4SqL7`
 
 ## Teknologi
@@ -79,4 +79,4 @@ python3 -m http.server 8000
 - Pembersihan data contoh di `src/data/bengkelData.ts` (React sisa, tidak ikut deploy tapi
   repo ini publik): alamat contoh, WhatsApp contoh, rentang harga, dan testimoni
   Andi/Budi/Citra masih ada di sana.
-- Penambahan hari buka, alamat, dan harga hanya setelah ada data final dari user.
+- Penambahan alamat dan harga hanya setelah ada data final dari user.
