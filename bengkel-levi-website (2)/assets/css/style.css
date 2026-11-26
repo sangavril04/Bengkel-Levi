@@ -42,7 +42,7 @@ nav a:hover,nav a.on{color:#fff;border-color:var(--gold)}
 .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-bottom:64px}.hero .wrap > *{min-width:0}
 .hero h1{font-size:clamp(34px,5vw,54px);font-weight:600}
 .hero .sub{color:#c9d4ee;font-size:19px;margin:18px 0 30px;max-width:30em}
-.cta{flex-direction:column;gap:12px;align-items:center;width:100%}
+.cta{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%}
 .cta a{width:100%}
 @media (max-width:860px){
   .hero .logo{max-width:200px;max-height:180px}
@@ -162,7 +162,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   .hero .wrap,.about,.contact{grid-template-columns:minmax(0,1fr)}
   .hero .wrap > *,.about > *,.contact > *{min-width:0}
   .hero{padding-top:calc(68px + 36px + env(safe-area-inset-top,0px))}
-  .hero .logo{max-width:240px;max-height:220px}
+  .hero .logo{max-width:240px;max-height:220px;justify-self:center}
   .cta{width:100%}
   .cta a{width:100%}
   .info .wrap{grid-template-columns:1fr;gap:12px}
