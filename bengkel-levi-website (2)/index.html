@@ -38,10 +38,18 @@
   "name": "Bengkel Levi",
   "telephone": "+6287811128333",
   "url": "https://bengkellevi.vercel.app/",
-  "geo": { "@type": "GeoCoordinates", "latitude": 0.0052795, "longitude": 109.3213293 }
+  "geo": { "@type": "GeoCoordinates", "latitude": 0.0052795, "longitude": 109.3213293 },
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "08:00",
+      "closes": "17:00"
+    }
+  ]
 }
 </script>
-<!-- TODO: koordinat geo belum diverifikasi. JSON-LD dibatasi 4 field: name, telephone, url, geo. -->
+<!-- TODO: koordinat geo belum diverifikasi. JSON-LD dibatasi 5 field: name, telephone, url, geo, openingHoursSpecification. Field address belum ditambahkan. -->
 </head>
 <body>
 
@@ -78,8 +86,8 @@
  </div>
  <div class="info">
   <div class="wrap">
-   <!-- Hari buka belum ditetapkan user: disembunyikan dari publik. Jam dari data user. -->
-   <div><b>Jam buka</b><span>08.00–17.00</span></div>
+   <!-- Hari buka dari data pemilik: Senin sampai Sabtu. Jam dari data user. -->
+   <div><b>Jam buka</b><span>Senin–Sabtu, 08.00–17.00</span></div>
    <!-- Alamat final belum ada: disembunyikan dari publik, teks tidak diganti. -->
    <div hidden aria-hidden="true"><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
    <div><b>Telepon</b><a href="tel:+6287811128333">087811128333</a></div>
@@ -144,8 +152,8 @@
    <div class="rows">
     <!-- Alamat final belum ada: disembunyikan dari publik, teks tidak diganti. -->
     <div hidden aria-hidden="true"><b>Alamat</b><span>Jl. Contoh No. 00, Pontianak</span></div>
-    <!-- Hari buka belum ditetapkan user: disembunyikan dari publik. -->
-    <div><b>Jam operasional</b><span>08.00–17.00</span></div>
+    <!-- Hari buka dari data pemilik: Senin sampai Sabtu. -->
+    <div><b>Jam operasional</b><span>Senin–Sabtu, 08.00–17.00</span></div>
     <div><b>WhatsApp</b><a data-wa href="#">0878-1112-8333</a></div>
    </div>
    <!-- Peta: untuk menyematkan, pakai Bagikan > Sematkan peta di Google Maps lalu tempel <iframe> di sini -->
