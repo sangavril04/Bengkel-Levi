@@ -162,7 +162,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-bet
   .hero .wrap,.about,.contact{grid-template-columns:minmax(0,1fr)}
   .hero .wrap > *,.about > *,.contact > *{min-width:0}
   .hero{padding-top:calc(68px + 36px + env(safe-area-inset-top,0px))}
-  .hero .logo{max-width:240px;max-height:220px}
+  .hero .logo{max-width:240px;max-height:220px;justify-self:center}
   .cta{width:100%}
   .cta a{width:100%}
   .info .wrap{grid-template-columns:1fr;gap:12px}
