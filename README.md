@@ -53,11 +53,12 @@ sebagian crawler sosial hanya menerima JPEG.
 
 `assets/images/banners/banner-card.png` (386 KB) belum dioptimalkan; ikut PR terpisah.
 
-### Kandidat logo WebP (belum dipasang)
+### Logo WebP (dipakai)
 
 `assets/images/logo/logo-full-web.webp` — 48.516 byte (47,4 KB), 560×511.
-Salinan ini **belum dipasang** di `index.html`; halaman masih memakai
-`assets/images/logo/logo-full-web.png`. Menunggu persetujuan user sebelum dipasang.
+Dipakai di hero dan blok about `index.html` (atribut `width="560" height="511"`).
+File PNG `logo-full-web.png` dan `logo-full.png` tetap ada di repo, tidak diubah
+dan tidak dihapus.
 
 ## Verifikasi lokal
 

@@ -10,7 +10,7 @@
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
 body{margin:0;font:400 17px/1.65 var(--f);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 h1,h2,h3{font-weight:600;line-height:1.2;margin:0;letter-spacing:-.015em}
 p{margin:0}
 .wrap{width:min(1080px,100% - 40px);margin-inline:auto}
