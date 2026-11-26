@@ -27,10 +27,10 @@ p{margin:0}
 #kontak .btn-line{border-color:var(--muted);color:var(--text);background:transparent}
 #kontak .btn-line:hover{background:var(--alt);border-color:var(--gold);color:var(--gold)}
 @media (prefers-color-scheme:dark){
-  #kontak .btn-line{border-color:var(--line);color:var(--text)}
+  #kontak .btn-line{border-color:var(--muted);color:var(--text)}
   #kontak .btn-line:hover{background:var(--alt);border-color:var(--gold);color:var(--gold)}
 }
-:root[data-theme="dark"] #kontak .btn-line{border-color:var(--line);color:var(--text)}
+:root[data-theme="dark"] #kontak .btn-line{border-color:var(--muted);color:var(--text)}
 :root[data-theme="dark"] #kontak .btn-line:hover{background:var(--alt);border-color:var(--gold);color:var(--gold)}
 
 /* navigasi tetap */
