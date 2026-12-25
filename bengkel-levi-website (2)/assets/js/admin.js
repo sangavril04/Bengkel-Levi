@@ -172,14 +172,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     if (bookingsEmpty) bookingsEmpty.hidden = true;
     bookingsBody.innerHTML = rows.map(function (row) {
       const waText = [
-        "Halo Bengkel Levi,",
-        "Saya " + row.customer_name + ".",
+        "Haloo " + row.customer_name + ",",
+        "Ini Bengkel Levi. Konfirmasi untuk permintaan servis Anda:",
         "No. booking: " + row.id,
         "Status sekarang: " + statusLabel(row.status),
         "Layanan: " + row.service,
         "Kendaraan: " + [row.vehicle_make, row.vehicle_model, row.vehicle_year].filter(Boolean).join(" "),
         "Tanggal/jam preferensi: " + (row.preferred_date || "-") + " " + (row.preferred_time || "-"),
-        "Catatan: " + (row.notes || "-")
+        "Catatan: " + (row.notes || "-"),
+        "Silakan balas pesan ini untuk konfirmasi atau perubahan jadwal."
       ].join("\n");
       const waUrl = "https://wa.me/" + waNumber(row.phone) + "?text=" + encodeURIComponent(waText);
       const actions = (statusActions[row.status] || []).map(function (action) {
