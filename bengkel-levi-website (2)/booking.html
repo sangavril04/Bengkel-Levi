@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buat Janji Servis – Bengkel Levi</title>
+  <meta name="description" content="Buat permintaan servis di Bengkel Levi Pontianak. Isi formulir, lalu konfirmasi jadwal melalui WhatsApp.">
+  <link rel="canonical" href="https://bengkellevi.vercel.app/booking.html">
+  <meta name="robots" content="noindex, follow">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; background: #f8fafc; color: #0f172a; }
+    a { color: inherit; }
+    .topbar { background: #0A1F44; color: #fff; }
+    .topbar .wrap { max-width: 64rem; margin: 0 auto; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { color: #fff; text-decoration: none; font-weight: 800; }
+    .topbar nav a { color: #dbeafe; margin-left: 1rem; text-decoration: none; }
+    .page { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .card { background: #fff; border: 1px solid #dbe3ec; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, .06); }
+    h1 { margin: 0 0 .5rem; font-size: clamp(1.6rem, 4vw, 2.25rem); }
+    .muted { color: #475569; }
+    label { display: block; font-weight: 700; margin: 1rem 0 .35rem; }
+    input, select, textarea { width: 100%; padding: .7rem .8rem; border: 1px solid #cbd5e1; border-radius: .6rem; font: inherit; }
+    textarea { min-height: 6rem; resize: vertical; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+    .check { display: flex; gap: .6rem; align-items: flex-start; margin-top: 1rem; }
+    .check input { width: auto; margin-top: .25rem; }
+    .check label { margin: 0; font-weight: 500; }
+    button { width: 100%; border: 0; border-radius: .7rem; padding: .9rem 1rem; font: inherit; font-weight: 800; cursor: pointer; background: #0369a1; color: #fff; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .error { display: none; margin-top: 1rem; padding: .9rem 1rem; border-radius: .75rem; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .success { display: none; margin-top: 1rem; padding: 1.25rem; border-radius: 1rem; background: #ecfdf5; border: 1px solid #bbf7d0; }
+    .success strong { display: block; margin-bottom: .5rem; }
+    .success a { display: inline-block; margin-top: 1rem; }
+    .note { color: #475569; font-size: .95rem; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">Bengkel Levi</a>
+      <nav aria-label="Navigasi"><a href="index.html">Beranda</a></nav>
+    </div>
+  </div>
+
+  <main class="page">
+    <h1>Buat Janji Servis</h1>
+    <p class="muted">Isi formulir ini. Bengkel Levi akan meninjau dan mengonfirmasi jadwal melalui WhatsApp. Formulir ini bukan konfirmasi jadwal.</p>
+
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Permintaan Servis</h2>
+      <form id="booking-form" novalidate>
+        <label for="customer_name">Nama</label>
+        <input id="customer_name" name="customer_name" type="text" autocomplete="name" required minlength="2" maxlength="120">
+
+        <label for="phone">Telepon / WhatsApp</label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="0812xxxxxxx" pattern="[0-9+]{8,20}">
+
+        <div class="grid2">
+          <div>
+            <label for="vehicle_make">Merek</label>
+            <input id="vehicle_make" name="vehicle_make" type="text" maxlength="60" placeholder="Toyota">
+          </div>
+          <div>
+            <label for="vehicle_model">Model</label>
+            <input id="vehicle_model" name="vehicle_model" type="text" maxlength="60" placeholder="Avanza">
+          </div>
+        </div>
+
+        <label for="vehicle_year">Tahun kendaraan</label>
+        <input id="vehicle_year" name="vehicle_year" type="number" min="1950" max="2100" inputmode="numeric" placeholder="2015">
+
+        <label for="service">Layanan</label>
+        <select id="service" name="service" required>
+          <option value="">Pilih layanan</option>
+          <option>Perawatan &amp; Servis Berkala</option>
+          <option>Perbaikan Mesin &amp; Transmisi</option>
+          <option>Sistem Kelistrikan</option>
+          <option>Ganti Oli &amp; Pelumas</option>
+          <option>Penjualan Sparepart</option>
+          <option>Lainnya / konsultasi</option>
+        </select>
+
+        <div class="grid2">
+          <div>
+            <label for="preferred_date">Tanggal preferensi</label>
+            <input id="preferred_date" name="preferred_date" type="date">
+          </div>
+          <div>
+            <label for="preferred_time">Jam preferensi</label>
+            <input id="preferred_time" name="preferred_time" type="time">
+          </div>
+        </div>
+
+        <label for="notes">Catatan</label>
+        <textarea id="notes" name="notes" maxlength="1000" placeholder="Misalkan gejala, keluhan, atau hal lain yang perlu dibahas."></textarea>
+
+        <div class="check">
+          <input id="consent" name="consent" type="checkbox" required>
+          <label for="consent">Saya setuju data saya dipakai untuk memproses permintaan servis dan dikonfirmasi melalui WhatsApp.</label>
+        </div>
+
+        <button id="submit-button" type="submit">Kirim Permintaan</button>
+        <div id="form-error" class="error" role="alert" hidden></div>
+      </form>
+    </section>
+
+    <section id="booking-success" class="success" aria-live="polite" hidden>
+      <strong>Permintaan Anda sudah tercatat.</strong>
+      <p>Bengkel Levi akan meninjau dan mengonfirmasi jadwal melalui WhatsApp. Formulir ini bukan konfirmasi jadwal.</p>
+      <p>Referensi singkat: <strong id="booking-reference">-</strong></p>
+      <a id="wa-confirm" class="btn btn-gold" href="#" target="_blank" rel="noopener" hidden>Lanjut ke WhatsApp</a>
+    </section>
+
+    <p class="note" style="margin-top: 1.5rem;">
+      Butuh bantuan segera? <a href="index.html#kontak">Lihat kontak</a>.
+    </p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/supabase.min.js" defer></script>
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/booking.js" defer></script>
+</body>
+</html>
