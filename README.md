@@ -20,26 +20,26 @@ Website statis Bengkel Levi — servis dan perbaikan mobil di Pontianak.
 
 ## Folder deploy
 
-`bengkel-levi-website (2)/` adalah root deploy Vercel.
+Root deploy Vercel adalah repo root. Situs statis ada di root:
 
 ```
-bengkel-levi-website (2)/
-├── index.html
-├── booking.html
-├── booking-status.html
-├── admin.html
-├── sitemap.xml
-├── robots.txt
-├── googledd3b2a027654fcd8.html   # verifikasi Google
-└── assets/
-    ├── css/style.css
-    └── js/
-        ├── main.js
-        ├── booking.js
-        ├── admin.js
-        └── config.js
+index.html
+booking.html
+booking-status.html
+admin.html
+sitemap.xml
+robots.txt
+googledd3b2a027654fcd8.html   # verifikasi Google
+assets/
+├── css/style.css
+└── js/
+    ├── main.js
+    ├── booking.js
+    ├── admin.js
+    └── config.js
 ```
 
+`supabase/`, `README.md`, dan `assets/brand-guidelines.md` bukan bagian dari halaman publik.
 Aset gambar/logo ada di `assets/images/`.
 
 ## Supabase
@@ -49,7 +49,7 @@ Migrasi ada di `supabase/migrations/`. Terapkan sesuai urutan nama file; jangan 
 ## Verifikasi lokal
 
 ```bash
-cd "bengkel-levi-website (2)"
+cd /path/to/repo
 python3 -m http.server 8000
 # buka http://localhost:8000
 ```
@@ -58,10 +58,11 @@ Situs statis ini tidak memakai build step atau dependensi runtime.
 
 ## Pembersihan
 
-Sisa React/Vite lama (`src/`, `package.json`, `package-lock.json`), `measure.js`, `measure.py`, dan file `* ,` sudah dihapus karena tidak dipakai deploy. Branch/tag cadangan tersedia di repo.
+Sisa React/Vite lama (`src/`, `package.json`, `package-lock.json`), `measure.js`, `measure.py`, dan file `*,` sudah dihapus. Folder `bengkel-levi-website (2)/` juga sudah dipindah isinya ke repo root dan dihapus.
 
 ## Catatan
 
 - Jangan menambah data pribadi ke repo publik.
 - Perubahan Supabase dibuat sebagai migrasi baru.
-- Deploy Vercel otomatis saat merge ke `main` bila root deploy sudah dikonfirmasi.
+- Root deploy Vercel adalah repo root.
+- Cloudflare migration tidak termasuk pekerjaan ini.
