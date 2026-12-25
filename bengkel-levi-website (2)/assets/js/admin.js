@@ -102,7 +102,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
   }
 
   function showLogin() {
-    setLoginError("");
     loginSection.hidden = false;
     dashboard.hidden = true;
   }
@@ -225,6 +224,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
   logoutButton.addEventListener("click", async function () {
     await supabase.auth.signOut();
+    setLoginError("");
     showLogin();
   });
 
