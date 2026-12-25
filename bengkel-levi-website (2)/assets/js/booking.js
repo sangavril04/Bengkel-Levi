@@ -50,6 +50,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     return "62" + digits;
   }
 
+  function localDateOffset(days) {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    const offset = date.getTimezoneOffset() * 60000;
+    return new Date(date - offset).toISOString().slice(0, 10);
+  }
+
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     clearError();
@@ -71,8 +78,27 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
       preferred_date: data.get("preferred_date") || null,
       preferred_time: data.get("preferred_time") || null,
       notes: String(data.get("notes") || "").trim() || null,
+      website: String(data.get("website") || "").trim(),
       consent: data.get("consent") === "on"
     };
+
+    if (payload.website) {
+      showError("Formulir tidak dapat diproses.");
+      return;
+    }
+
+    if (payload.preferred_date && (payload.preferred_date < localDateOffset(0) || payload.preferred_date > localDateOffset(90))) {
+      showError("Tanggal preferensi harus hari ini hingga 90 hari ke depan.");
+      return;
+    }
+    if (payload.preferred_time && (payload.preferred_time < "08:00" || payload.preferred_time > "17:00")) {
+      showError("Jam layanan antara 08:00 dan 17:00.");
+      return;
+    }
+    if (payload.vehicle_year && (!Number.isInteger(payload.vehicle_year) || payload.vehicle_year < 1950 || payload.vehicle_year > new Date().getFullYear() + 1)) {
+      showError("Tahun kendaraan tidak valid.");
+      return;
+    }
 
     submitButton.disabled = true;
     submitButton.textContent = "Mengirim...";
@@ -124,9 +150,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
   const dateInput = form.querySelector('input[name="preferred_date"]');
   if (dateInput) {
-    const today = new Date();
-    const offset = today.getTimezoneOffset() * 60000;
-    dateInput.min = new Date(today - offset).toISOString().slice(0, 10);
+    dateInput.min = localDateOffset(0);
+    dateInput.max = localDateOffset(90);
   }
 
   const timeInput = form.querySelector('input[name="preferred_time"]');
@@ -134,5 +159,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     timeInput.min = "08:00";
     timeInput.max = "17:00";
     timeInput.step = 900;
+  }
+
+  const yearInput = form.querySelector('input[name="vehicle_year"]');
+  if (yearInput) {
+    yearInput.min = "1950";
+    yearInput.max = String(new Date().getFullYear() + 1);
   }
 })();
