@@ -82,10 +82,15 @@
         throw new Error(message || "Gagal mengirim permintaan. Coba lagi atau hubungi WhatsApp.");
       }
 
+      const id = result && result.id ? String(result.id) : "";
+      if (id) {
+        window.location.assign("booking-status.html?ref=" + encodeURIComponent(id));
+        return;
+      }
+
       form.hidden = true;
       if (successBox) successBox.hidden = false;
 
-      const reference = result && result.id ? String(result.id).slice(0, 8) : "";
       const message = [
         "Halo Bengkel Levi,",
         "Saya " + payload.customer_name + ".",
@@ -100,11 +105,6 @@
       if (waLink) {
         waLink.href = "https://wa.me/" + toWaNumber(waNumber) + "?text=" + encodeURIComponent(message);
         waLink.hidden = false;
-      }
-
-      if (reference) {
-        const referenceBox = document.getElementById("booking-reference");
-        if (referenceBox) referenceBox.textContent = reference;
       }
     } catch (err) {
       showError(err.message || "Gagal mengirim permintaan. Coba lagi atau hubungi WhatsApp.");

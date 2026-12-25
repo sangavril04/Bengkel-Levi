@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Status Form – Bengkel Levi</title>
+  <meta name="description" content="Status pengiriman formulir permintaan servis Bengkel Levi.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; background: #f8fafc; color: #0f172a; }
+    a { color: inherit; }
+    .topbar { background: #0A1F44; color: #fff; }
+    .topbar .wrap { max-width: 48rem; margin: 0 auto; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .brand { color: #fff; text-decoration: none; font-weight: 800; }
+    .page { max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .card { background: #fff; border: 1px solid #dbe3ec; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, .06); }
+    h1 { margin: 0 0 .5rem; font-size: clamp(1.5rem, 4vw, 2rem); }
+    .muted { color: #475569; }
+    .state { display: inline-block; margin-bottom: 1rem; padding: .35rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 800; }
+    .state.sent { background: #dcfce7; color: #166534; }
+    .state.missing { background: #fef3c7; color: #92400e; }
+    .ref { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+    .btn { display: inline-block; padding: .75rem 1rem; border-radius: .6rem; font-weight: 800; text-decoration: none; }
+    .btn-gold { background: #0369a1; color: #fff; }
+    .btn-line { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; }
+    .note { color: #475569; font-size: .95rem; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html">Bengkel Levi</a>
+      <a href="booking.html">Kembali ke form</a>
+    </div>
+  </div>
+
+  <main class="page">
+    <h1>Status Formulir</h1>
+    <p class="muted">Halaman ini menunjukkan apakah formulir sudah teralihkan setelah kirim.</p>
+
+    <section class="card" aria-live="polite">
+      <span id="state" class="state missing">Formulir belum dikirim</span>
+      <h2 id="title">Belum ada formulir yang dikirim</h2>
+      <p id="description" class="muted">Kalau belum menekan tombol kirim, formulir tetap belum masuk ke bengkel. Silakan isi dan kirim lewat halaman form.</p>
+
+      <p id="reference-wrap" hidden>
+        No. referensi: <span id="reference" class="ref">-</span>
+      </p>
+      <p id="status-line" hidden>
+        Status sistem: <strong>Menunggu konfirmasi</strong>
+      </p>
+
+      <div class="actions">
+        <a id="wa-link" class="btn btn-gold" href="#" hidden>Lanjut ke WhatsApp</a>
+        <a id="primary-link" class="btn btn-line" href="booking.html">Buka formulir</a>
+      </div>
+
+      <p id="help" class="note" style="margin-top: 1.25rem;">
+        Kalau tombol kirim sudah ditekan tetapi halaman ini tidak memuat referensi, formulir belum teralihkan. Coba kembali dan kirim ulang.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var ref = params.get("ref") || "";
+      var isSent = ref.length > 0;
+
+      document.getElementById("state").textContent = isSent ? "Formulir sudah dikirim" : "Formulir belum dikirim";
+      document.getElementById("state").className = "state " + (isSent ? "sent" : "missing");
+      document.getElementById("title").textContent = isSent ? "Terima kasih, formulir sudah terkirim" : "Formulir belum dikirim";
+      document.getElementById("description").textContent = isSent
+        ? "Permintaan Anda sudah tercatat di sisi sistem bengkel. Bengkel akan meninjau dan mengonfirmasi jadwal melalui WhatsApp. Formulir ini bukan konfirmasi jadwal."
+        : "Kalau belum menekan tombol kirim, formulir tetap belum masuk ke bengkel. Silakan isi dan kirim lewat halaman form.";
+
+      if (isSent) {
+        document.getElementById("reference-wrap").hidden = false;
+        document.getElementById("reference").textContent = ref;
+        document.getElementById("status-line").hidden = false;
+        document.getElementById("wa-link").hidden = false;
+        document.getElementById("wa-link").href = "https://wa.me/6287811128333?text=" + encodeURIComponent("Halo Bengkel Levi, saya sudah mengirim formulir. Referensi: " + ref);
+        document.getElementById("primary-link").textContent = "Isi formulir lagi";
+      } else {
+        document.getElementById("reference-wrap").hidden = true;
+        document.getElementById("status-line").hidden = true;
+        document.getElementById("wa-link").hidden = true;
+        document.getElementById("primary-link").textContent = "Buka formulir";
+      }
+    })();
+  </script>
+</body>
+</html>
