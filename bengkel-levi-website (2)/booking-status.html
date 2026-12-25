@@ -57,7 +57,7 @@
         No. referensi: <span id="reference" class="ref">-</span>
       </p>
       <p id="status-line" hidden>
-        Status sistem: <strong>Menunggu konfirmasi</strong>
+        Status sistem: <strong id="status-value">Menunggu konfirmasi</strong>
       </p>
 
       <div class="actions">
@@ -72,33 +72,65 @@
     </section>
   </main>
 
-  <script>
-    (function () {
-      var params = new URLSearchParams(window.location.search);
-      var ref = params.get("ref") || "";
-      var isSent = ref.length > 0;
+  <script src="assets/js/config.js"></script>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
-      document.getElementById("state").textContent = isSent ? "Formulir sudah dikirim" : "Formulir belum dikirim";
-      document.getElementById("state").className = "state " + (isSent ? "sent" : "missing");
-      document.getElementById("title").textContent = isSent ? "Terima kasih, formulir sudah terkirim" : "Formulir belum dikirim";
-      document.getElementById("description").textContent = isSent
-        ? "Permintaan Anda sudah tercatat di sisi sistem bengkel. Bengkel akan meninjau dan mengonfirmasi jadwal melalui WhatsApp. Formulir ini bukan konfirmasi jadwal."
-        : "Kalau belum menekan tombol kirim, formulir tetap belum masuk ke bengkel. Silakan isi dan kirim lewat halaman form.";
+    const params = new URLSearchParams(window.location.search);
+    const ref = (params.get("ref") || "").trim();
+    const state = document.getElementById("state");
+    const title = document.getElementById("title");
+    const description = document.getElementById("description");
+    const referenceWrap = document.getElementById("reference-wrap");
+    const reference = document.getElementById("reference");
+    const statusLine = document.getElementById("status-line");
+    const statusValue = document.getElementById("status-value");
+    const waLink = document.getElementById("wa-link");
+    const primaryLink = document.getElementById("primary-link");
 
-      if (isSent) {
-        document.getElementById("reference-wrap").hidden = false;
-        document.getElementById("reference").textContent = ref;
-        document.getElementById("status-line").hidden = false;
-        document.getElementById("wa-link").hidden = false;
-        document.getElementById("wa-link").href = "https://wa.me/6287811128333?text=" + encodeURIComponent("Halo Bengkel Levi, saya sudah mengirim formulir. Referensi: " + ref);
-        document.getElementById("primary-link").textContent = "Isi formulir lagi";
-      } else {
-        document.getElementById("reference-wrap").hidden = true;
-        document.getElementById("status-line").hidden = true;
-        document.getElementById("wa-link").hidden = true;
-        document.getElementById("primary-link").textContent = "Buka formulir";
-      }
-    })();
+    function showMissing(message) {
+      state.textContent = "Formulir belum dikirim";
+      state.className = "state missing";
+      title.textContent = "Formulir belum dikirim";
+      description.textContent = message;
+      referenceWrap.hidden = true;
+      statusLine.hidden = true;
+      waLink.hidden = true;
+      primaryLink.textContent = "Buka formulir";
+    }
+
+    if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+      showMissing("Konfigurasi status belum lengkap. Hubungi bengkel.");
+      throw new Error("missing supabase config");
+    }
+
+    if (!ref || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref)) {
+      showMissing("Referensi tidak valid. Silakan buka formulir dan kirim ulang bila perlu.");
+      throw new Error("invalid ref");
+    }
+
+    const supabase = createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, {
+      auth: { persistSession: false }
+    });
+
+    const { data, error } = await supabase.rpc("get_booking_status", { p_ref: ref });
+
+    if (error || !data || data.found !== true) {
+      showMissing("Referensi tidak ditemukan. Silakan periksa kembali atau hubungi bengkel.");
+      throw new Error("status not found");
+    }
+
+    state.textContent = "Formulir sudah dikirim";
+    state.className = "state sent";
+    title.textContent = "Status permintaan Anda";
+    description.textContent = "Ini status sistem, bukan konfirmasi jadwal. Bengkel akan mengonfirmasi jadwal melalui WhatsApp.";
+    referenceWrap.hidden = false;
+    reference.textContent = ref;
+    statusLine.hidden = false;
+    statusValue.textContent = data.status_label || data.status || "Menunggu";
+    waLink.hidden = false;
+    waLink.href = "https://wa.me/6287811128333?text=" + encodeURIComponent("Halo Bengkel Levi, saya mengirim permintaan. Referensi: " + ref);
+    primaryLink.textContent = "Isi formulir lagi";
   </script>
 </body>
 </html>
