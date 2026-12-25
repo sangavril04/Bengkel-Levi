@@ -15,6 +15,9 @@
     .topbar { background: #0A1F44; color: #fff; }
     .topbar .wrap { max-width: 48rem; margin: 0 auto; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
     .brand { color: #fff; text-decoration: none; font-weight: 800; }
+    .topbar-links { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .topbar-links a { color: #dbeafe; text-decoration: none; }
+    .topbar-home { color: #fff !important; padding: .45rem .7rem !important; border: 1px solid rgba(255,255,255,.45); border-radius: .5rem; font-size: .9rem; font-weight: 700; }
     .page { max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
     .card { background: #fff; border: 1px solid #dbe3ec; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 10px 30px rgba(15, 23, 42, .06); }
     h1 { margin: 0 0 .5rem; font-size: clamp(1.5rem, 4vw, 2rem); }
@@ -34,7 +37,10 @@
   <div class="topbar">
     <div class="wrap">
       <a class="brand" href="index.html">Bengkel Levi</a>
-      <a href="booking.html">Kembali ke form</a>
+      <div class="topbar-links">
+        <a class="topbar-home" href="index.html">Beranda</a>
+        <a href="booking.html">Kembali ke form</a>
+      </div>
     </div>
   </div>
 
@@ -57,6 +63,7 @@
       <div class="actions">
         <a id="wa-link" class="btn btn-gold" href="#" hidden>Lanjut ke WhatsApp</a>
         <a id="primary-link" class="btn btn-line" href="booking.html">Buka formulir</a>
+        <a class="btn btn-line" href="index.html">Kembali ke Beranda</a>
       </div>
 
       <p id="help" class="note" style="margin-top: 1.25rem;">
