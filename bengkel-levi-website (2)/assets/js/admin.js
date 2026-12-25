@@ -144,13 +144,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     }
 
     const filter = filterStatus ? filterStatus.value : "all";
+    const needsAction = function (row) {
+      return (row.status === "menunggu" || row.status === "belum_dikonfirmasi")
+        && Boolean(row.admin_alert_30_at || row.follow_up_admin_at);
+    };
     const rows = (data || []).filter(function (row) {
-      return filter === "all" || row.status === filter;
+      if (filter === "all") return true;
+      if (filter === "needs_action") return needsAction(row);
+      return row.status === filter;
     });
 
     if (!rows.length) {
       bookingsBody.innerHTML = "";
-      if (bookingsEmpty) bookingsEmpty.hidden = false;
+      if (bookingsEmpty) {
+        bookingsEmpty.hidden = false;
+        bookingsEmpty.textContent = filter === "needs_action"
+          ? "Belum ada permintaan yang perlu tindakan."
+          : "Belum ada permintaan.";
+      }
       return;
     }
 
@@ -170,6 +181,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
       const actions = (statusActions[row.status] || []).map(function (action) {
         return '<button type="button" class="admin-action" data-status="' + esc(action.value) + '" data-id="' + esc(row.id) + '">' + esc(action.label) + "</button>";
       }).join("");
+      const statusCell = '<span class="status status-' + esc(row.status) + '">' + esc(statusLabel(row.status)) + "</span>"
+        + (needsAction(row) ? '<br><span class="status status-needs-action">Perlu tindakan</span>' : "");
 
       return [
         "<tr>",
@@ -177,8 +190,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
         "<td>" + esc(row.customer_name) + "<br><small>" + esc(formatPhone(row.phone)) + "</small></td>",
         "<td>" + esc(row.service) + "<br><small>" + esc([row.vehicle_make, row.vehicle_model, row.vehicle_year].filter(Boolean).join(" ") || "-") + "</small></td>",
         "<td>" + esc(formatDate(row.preferred_date)) + "<br><small>" + esc(row.preferred_time || "-") + "</small></td>",
-        "<td><span class=\"status status-" + esc(row.status) + "\">" + esc(statusLabel(row.status)) + "</span></td>",
-        "<td>" + actions + '<br><a class="admin-wa" href="' + esc(waUrl) + '" target="_blank" rel="noopener">Balasan WhatsApp</a></td>',
+        "<td>" + statusCell + "</td>",
+                "<td>" + actions + '<br><a class="admin-wa" href="' + esc(waUrl) + '" target="_blank" rel="noopener">Balasan WhatsApp</a></td>',
         "</tr>"
       ].join("");
     }).join("");

@@ -32,6 +32,20 @@ select id, 'owner' from auth.users where email = 'email-ayah@contoh.com';
 
 3. Buka `admin.html` dan login.
 
+## Follow-up admin dan retensi
+
+Sudah dipasang di database:
+
+- `run_admin_followups()` berjalan setiap 5 menit.
+  - Setelah 30 menit: `admin_alert_30_at` diisi.
+  - Setelah 1 jam: `follow_up_admin_at` diisi.
+  - Hanya untuk status `menunggu`/`belum_dikonfirmasi`.
+- `purge_old_bookings()` dijalankan harian pukul 02.00 WIB dan menghapus booking lebih dari 1 bulan sejak `created_at`.
+- Dashboard admin punya filter “Perlu tindakan” dan badge “Perlu tindakan”.
+- Ini alert di dashboard/database. Pengiriman email/WhatsApp otomatis belum ada karena channel belum dikonfigurasi.
+
+Catatan retensi: penghapus di sistem utama tidak otomatis menghapus cadangan backup; sebutkan retensi backup secara terpisah.
+
 ## Catatan PostgREST
 
 Fungsi RPC memakai parameter bernama `p`. Klien memanggil dengan wrapper:
