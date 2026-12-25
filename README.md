@@ -21,22 +21,28 @@ atau sistem booking daring.
 HTML, CSS, dan JavaScript statis tanpa framework, tanpa build step, tanpa dependensi
 runtime. Halaman bisa langsung dibuka lewat server statis.
 
-## Folder yang di-deploy
+## Folder deploy
 
-`bengkel-levi-website (2)/` — ini folder root untuk deploy. Isinya:
+Root deploy Vercel adalah repo root. Situs statis ada di root:
 
 ```
-bengkel-levi-website (2)/
-├── index.html          # halaman satu-satunya
-├── sitemap.xml
-├── robots.txt
-└── assets/
-    ├── css/style.css
-    ├── js/main.js
-    └── images/         # banner, favicon, logo
+index.html
+booking.html
+booking-status.html
+admin.html
+sitemap.xml
+robots.txt
+googledd3b2a027654fcd8.html   # verifikasi Google
+assets/
+├── css/style.css
+└── js/
+    ├── main.js
+    ├── booking.js
+    ├── admin.js
+    └── config.js
 ```
 
-Sisa folder di root repo (misalnya `src/`) bukan bagian dari hasil deploy.
+`supabase/`, `README.md`, dan `assets/brand-guidelines.md` bukan bagian dari halaman publik.
 
 ## Aset gambar
 
@@ -63,20 +69,16 @@ dan tidak dihapus.
 ## Verifikasi lokal
 
 ```bash
-cd "bengkel-levi-website (2)"
+cd /path/to/repo
 python3 -m http.server 8000
 # buka http://localhost:8000
 ```
 
-## Usulan PR terpisah (belum dikerjakan)
+Situs statis ini tidak memakai build step atau dependensi runtime.
 
-- Pembersihan sisa React/Vite: folder `src/`, `package.json`, `package-lock.json`.
-- Penggantian nama folder `bengkel-levi-website (2)/` menjadi nama tanpa spasi dan
-  kurung, sekaligus pembaruan path aset dan konfigurasi deploy.
-- Penggantian domain final: canonical di `index.html`, `sitemap.xml`, `robots.txt`, `og:url`,
-  `og:image`, dan `url` pada JSON-LD. Saat ini memakai kandidat
-  `https://bengkellevi.vercel.app/` (menunggu konfirmasi user).
-- Pembersihan data contoh di `src/data/bengkelData.ts` (React sisa, tidak ikut deploy tapi
-  repo ini publik): alamat contoh, WhatsApp contoh, rentang harga, dan testimoni
-  Andi/Budi/Citra masih ada di sana.
-- Penambahan alamat dan harga hanya setelah ada data final dari user.
+## Catatan
+
+- Jangan menambah data pribadi ke repo publik.
+- Perubahan Supabase dibuat sebagai migrasi baru.
+- Root deploy Vercel adalah repo root.
+- Cloudflare migration tidak termasuk pekerjaan ini.
