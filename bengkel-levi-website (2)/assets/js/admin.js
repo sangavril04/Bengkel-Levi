@@ -11,10 +11,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
   const bookingsBody = document.getElementById("bookings-body");
   const bookingsEmpty = document.getElementById("bookings-empty");
   const filterStatus = document.getElementById("filter-status");
-  const loginErrorBox = document.getElementById("login-error");
 
   if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
-    if (loginError) loginError.textContent = "Konfigurasi Supabase belum lengkap.";
+    if (loginError) {
+      loginError.textContent = "Konfigurasi Supabase belum lengkap.";
+      loginError.hidden = false;
+    }
     return;
   }
 
@@ -228,27 +230,30 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     showLogin();
   });
 
-  document.getElementById("bookings-table").addEventListener("click", async function (event) {
-    const button = event.target.closest("[data-status]");
-    if (!button) return;
+  const bookingsTable = document.getElementById("bookings-table");
+  if (bookingsTable) {
+    bookingsTable.addEventListener("click", async function (event) {
+      const button = event.target.closest("[data-status]");
+      if (!button) return;
 
-    const id = button.getAttribute("data-status") ? button.getAttribute("data-id") : null;
-    if (!id) return;
+      const id = button.getAttribute("data-id");
+      if (!id) return;
 
-    const { data, error } = await supabase
-      .from("bookings")
-      .update({ status: button.getAttribute("data-status") })
-      .eq("id", id)
-      .select()
-      .single();
+      const { data, error } = await supabase
+        .from("bookings")
+        .update({ status: button.getAttribute("data-status") })
+        .eq("id", id)
+        .select()
+        .single();
 
-    if (error) {
-      alert("Gagal mengubah status: " + error.message);
-      return;
-    }
+      if (error) {
+        alert("Gagal mengubah status: " + error.message);
+        return;
+      }
 
-    await loadBookings();
-  });
+      await loadBookings();
+    });
+  }
 
   if (filterStatus) {
     filterStatus.addEventListener("change", loadBookings);
