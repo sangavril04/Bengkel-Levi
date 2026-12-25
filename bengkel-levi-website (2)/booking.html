@@ -62,16 +62,16 @@
         <div class="grid2">
           <div>
             <label for="vehicle_make">Merek</label>
-            <input id="vehicle_make" name="vehicle_make" type="text" maxlength="60" placeholder="Toyota">
+            <input id="vehicle_make" name="vehicle_make" type="text" maxlength="60" placeholder="Toyota" required>
           </div>
           <div>
             <label for="vehicle_model">Model</label>
-            <input id="vehicle_model" name="vehicle_model" type="text" maxlength="60" placeholder="Avanza">
+            <input id="vehicle_model" name="vehicle_model" type="text" maxlength="60" placeholder="Avanza" required>
           </div>
         </div>
 
         <label for="vehicle_year">Tahun kendaraan</label>
-        <input id="vehicle_year" name="vehicle_year" type="number" min="1950" max="2100" inputmode="numeric" placeholder="2015">
+        <input id="vehicle_year" name="vehicle_year" type="number" min="1950" max="2100" inputmode="numeric" placeholder="2015" required>
 
         <label for="service">Layanan</label>
         <select id="service" name="service" required>
@@ -86,11 +86,11 @@
         <div class="grid2">
           <div>
             <label for="preferred_date">Tanggal preferensi</label>
-            <input id="preferred_date" name="preferred_date" type="date">
+            <input id="preferred_date" name="preferred_date" type="date" required>
           </div>
           <div>
             <label for="preferred_time">Jam preferensi</label>
-            <input id="preferred_time" name="preferred_time" type="time">
+            <input id="preferred_time" name="preferred_time" type="time" required>
           </div>
         </div>
 
@@ -119,8 +119,7 @@
     </p>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/supabase.min.js" defer></script>
-  <script src="assets/js/config.js" defer></script>
-  <script src="assets/js/booking.js" defer></script>
+  <script src="assets/js/config.js"></script>
+  <script type="module" src="assets/js/booking.js"></script>
 </body>
 </html>

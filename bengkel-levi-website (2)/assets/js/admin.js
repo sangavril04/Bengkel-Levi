@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+
 (function () {
   "use strict";
 
@@ -11,12 +13,12 @@
   const filterStatus = document.getElementById("filter-status");
   const loginErrorBox = document.getElementById("login-error");
 
-  if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+  if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
     if (loginError) loginError.textContent = "Konfigurasi Supabase belum lengkap.";
     return;
   }
 
-  const supabase = window.supabase.createClient(
+  const supabase = createClient(
     window.SUPABASE_URL,
     window.SUPABASE_ANON_KEY,
     { auth: { persistSession: true, autoRefreshToken: true } }

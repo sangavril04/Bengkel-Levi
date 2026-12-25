@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
+
 (function () {
   "use strict";
 
@@ -8,7 +10,7 @@
   const submitLabel = submitButton ? submitButton.innerHTML : "";
   const waNumber = "6287811128333";
 
-  if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+  if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
     if (errorBox) {
       errorBox.textContent = "Konfigurasi Supabase belum lengkap. Hubungi admin bengkel.";
       errorBox.hidden = false;
@@ -16,7 +18,7 @@
     return;
   }
 
-  const supabase = window.supabase.createClient(
+  const supabase = createClient(
     window.SUPABASE_URL,
     window.SUPABASE_ANON_KEY,
     { auth: { persistSession: false } }
@@ -51,6 +53,12 @@
   form.addEventListener("submit", async function (event) {
     event.preventDefault();
     clearError();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      showError("Mohon isi semua bagian yang wajib. Catatan tidak wajib.");
+      return;
+    }
 
     const data = new FormData(form);
     const payload = {
