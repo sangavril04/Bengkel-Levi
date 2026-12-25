@@ -102,6 +102,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
   }
 
   function showLogin() {
+    setLoginError("");
     loginSection.hidden = false;
     dashboard.hidden = true;
   }
@@ -112,7 +113,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
   }
 
   function setLoginError(message) {
-    if (loginError) loginError.textContent = message;
+    if (!loginError) return;
+    loginError.textContent = message || "";
+    loginError.hidden = !message;
   }
 
   async function ensureRole(user) {
@@ -251,7 +254,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     filterStatus.addEventListener("change", loadBookings);
   }
 
-  supabase.auth.getSession().then(function (session) {
+  supabase.auth.getSession().then(function (result) {
+    const session = result && result.data ? result.data.session : result;
     if (session && session.user) {
       ensureRole(session.user).then(function () {
         showDashboard();
