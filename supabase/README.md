@@ -32,6 +32,16 @@ select id, 'owner' from auth.users where email = 'email-ayah@contoh.com';
 
 3. Buka `admin.html` dan login.
 
+## Catatan PostgREST
+
+Fungsi RPC memakai parameter bernama `p`. Klien memanggil dengan wrapper:
+
+```js
+supabase.rpc("create_booking", { p: payload })
+```
+
+Jangan kirim `payload` langsung; tanpa wrapper bisa menghasilkan `PGRST202` walaupun fungsi ada di database.
+
 ## Cek cepat
 
 ```bash

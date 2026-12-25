@@ -70,7 +70,7 @@
     submitButton.textContent = "Mengirim...";
 
     try {
-      const { data: result, error } = await supabase.rpc("create_booking", payload);
+      const { data: result, error } = await supabase.rpc("create_booking", { p: payload });
       if (error) {
         const message = String(error.message || "");
         if (message.indexOf("Kuota harian") !== -1) {
