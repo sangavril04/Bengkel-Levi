@@ -108,6 +108,7 @@
         </div>
 
         <button id="submit-button" type="submit">Kirim Permintaan</button>
+        <div id="turnstile-container"></div>
         <div id="form-error" class="error" role="alert" hidden></div>
       </form>
     </section>
@@ -125,6 +126,7 @@
   </main>
 
   <script src="assets/js/config.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script type="module" src="assets/js/booking.js"></script>
 </body>
 </html>

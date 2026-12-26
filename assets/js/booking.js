@@ -29,6 +29,38 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     ? crypto.randomUUID()
     : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
 
+  let turnstileToken = "";
+  let turnstileWidget = null;
+
+  function onTurnstileSuccess(token) {
+    turnstileToken = token;
+  }
+
+  function onTurnstileError() {
+    turnstileToken = "";
+  }
+
+  function initTurnstile() {
+    if (!window.turnstile) {
+      setTimeout(initTurnstile, 100);
+      return;
+    }
+    const container = document.getElementById("turnstile-container");
+    if (!container) return;
+    if (!window.TURNSTILE_SITEKEY) {
+      showError("Turnstile belum dikonfigurasi untuk host ini.");
+      return;
+    }
+    turnstileWidget = window.turnstile.render(container, {
+      sitekey: window.TURNSTILE_SITEKEY,
+      callback: onTurnstileSuccess,
+      "expired-callback": onTurnstileError,
+      "error-callback": onTurnstileError,
+    });
+  }
+
+  initTurnstile();
+
   function statusUrl(ref, token) {
     return "booking-status.html#ref=" + encodeURIComponent(ref)
       + "&token=" + encodeURIComponent(token);
@@ -117,7 +149,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     submitButton.textContent = "Mengirim...";
 
     try {
-      const { data: result, error } = await supabase.rpc("create_booking_v2", { p: payload });
+      if (!turnstileToken) {
+        showError("Selesaikan verifikasi Turnstile terlebih dahulu.");
+        return;
+      }
+
+      const { data: result, error } = await supabase.functions.invoke("create-booking", {
+        body: { p: payload, turnstile_token: turnstileToken },
+      });
+      turnstileToken = "";
+      if (turnstileWidget && window.turnstile) window.turnstile.reset(turnstileWidget);
       if (error) {
         const message = String(error.message || "");
         if (message.indexOf("Kuota harian") !== -1) {

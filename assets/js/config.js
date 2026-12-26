@@ -39,4 +39,6 @@
 
   window.SUPABASE_URL = config.url;
   window.SUPABASE_ANON_KEY = config.key;
+  // Sitekey test resmi hanya untuk preview staging; produksi tidak memakai kunci tes.
+  window.TURNSTILE_SITEKEY = isProduction ? "" : "1x00000000000000000000AA";
 })();
