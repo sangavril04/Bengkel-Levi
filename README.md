@@ -44,7 +44,7 @@ Aset gambar/logo ada di `assets/images/`.
 
 ## Supabase
 
-Migrasi ada di `supabase/migrations/`. Terapkan sesuai urutan nama file; jangan edit migrasi lama. Backup dan rollback memerlukan definisi fungsi/policy/grant/cron serta data yang relevan.
+Migrasi ada di `supabase/migrations/`. Semua versi migrasi wajib unik (timestamp unik per file). Terapkan sesuai urutan nama file; jangan edit migrasi lama. `20261226_booking_validation.sql` harus berjalan sebelum `20261226_security_pr_b.sql`, dan `security_pr_b` tidak boleh menimpa `create_booking` dengan versi tanpa validasi/honeypot. Backup dan rollback memerlukan definisi fungsi/policy/grant/cron serta data yang relevan.
 
 ## Verifikasi lokal
 
