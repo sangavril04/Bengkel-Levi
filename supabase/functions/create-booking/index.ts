@@ -1,9 +1,9 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+  const ip =
     req.headers.get("cf-connecting-ip")?.trim() ||
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     "unknown";
-const TURNSTILE_SECRET = Deno.env.get("TURNSTILE_SECRET")!;
-const RATE_LIMIT_HMAC_SECRET = Deno.env.get("RATE_LIMIT_HMAC_SECRET")!;
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
@@ -11,7 +11,7 @@ const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
 
 const json = (body: unknown, status = 200, req?: Request) => {
   const origin = req?.headers.get("origin") ?? "";
-  const allowed = /^https:\/\/bengkellevi-[a-z0-9]+-sangavril\.vercel\.app$/.test(origin);
+  const allowed = /^https:\/\/bengkellevi\.vercel\.app$/.test(origin);
   const cors: Record<string, string> = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": allowed ? origin : "",
@@ -42,7 +42,8 @@ async function sha256(value: string): Promise<string> {
 async function checkRateLimit(ipHash: string) {
   // 3 attempts per 10 minutes per IP, 10 per 24 hours per IP.
   for (const windowSeconds of [600, 86400]) {
-    const windowStart = new Date(Math.floor(Date.now() / windowSeconds) * windowSeconds);
+const ms = windowSeconds * 1000;
+    const windowStart = new Date(Math.floor(Date.now() / ms) * ms);
     const { data, error } = await admin.rpc("increment_booking_rate_limit", {
       p_ip_hash: ipHash,
       p_window_seconds: windowSeconds,
