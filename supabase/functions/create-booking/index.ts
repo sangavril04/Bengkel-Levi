@@ -1,0 +1,97 @@
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const TURNSTILE_SECRET = Deno.env.get("TURNSTILE_SECRET")!;
+
+const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
+  auth: { persistSession: false },
+});
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
+  });
+
+async function sha256(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function checkRateLimit(ipHash: string) {
+  // 3 attempts per 10 minutes per IP, 10 per 24 hours per IP.
+  for (const windowSeconds of [600, 86400]) {
+    const windowStart = new Date(Math.floor(Date.now() / windowSeconds) * windowSeconds);
+    const { data, error } = await admin.rpc("increment_booking_rate_limit", {
+      p_ip_hash: ipHash,
+      p_window_seconds: windowSeconds,
+      p_window_start: windowStart.toISOString(),
+    });
+    if (error) throw error;
+    if (data === false) return false;
+  }
+  return true;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+      },
+    });
+  }
+
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (!TURNSTILE_SECRET) return json({ error: "Turnstile belum dikonfigurasi" }, 503);
+
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "JSON tidak valid" }, 400);
+  }
+
+  const token = body.turnstile_token || body.p?.turnstile_token;
+  if (!token) return json({ error: "Token Turnstile diperlukan" }, 400);
+
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+  const ipHash = await sha256(ip);
+
+  const verify = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token }),
+  });
+  const verification = await verify.json().catch(() => ({ success: false }));
+  if (!verification.success) return json({ error: "Verifikasi Turnstile gagal" }, 400);
+
+  try {
+    if (!(await checkRateLimit(ipHash))) {
+      return json({ error: "Terlalu banyak permintaan. Coba lagi nanti." }, 429);
+    }
+  } catch (e) {
+    return json({ error: "Rate limit belum siap. Coba lagi." }, 503);
+  }
+
+  const { data, error } = await admin.rpc("create_booking_v2", {
+    p: body.p ?? body,
+  });
+  if (error) {
+    const message = String(error.message || "");
+    if (message.indexOf("Kuota harian") !== -1) {
+      return json({ error: "Kuota permintaan hari ini sudah penuh." }, 429);
+    }
+    if (message.indexOf("Batas 5 permintaan") !== -1) {
+      return json({ error: "Anda sudah mengirim 5 permintaan hari ini." }, 429);
+    }
+    return json({ error: "Permintaan gagal diproses." }, 400);
+  }
+
+  return json(data);
+});

@@ -1,0 +1,17 @@
+-- Bengkel Levi — Draft migration v0.5: NO BACKFILL / NO LEGACY
+-- TARGET: staging only. NOT APPLIED.
+--
+-- Decision: the two production bookings are the owner's own test rows. The new
+-- v2 schema starts empty. Do not copy, rename, or archive old bookings.
+-- public.bookings is left untouched during expand/contract.
+--
+-- Release shape:
+-- 1. Expand: create v2 tables/RPCs (01, 03, 04) and keep old public.bookings.
+-- 2. Deploy frontend against v2 RPCs behind a flag/route if needed.
+-- 3. Verify v2 create/status/cancel/complete, quota, idempotency, anon, no-show.
+-- 4. Contract: only after cutover/retention, drop old public.bookings in a
+--    separate maintenance window with backup. Do not rename live bookings now.
+--
+-- No backfill, no bookings_legacy_20261226, no booking_archive, no outbox.
+-- Retention: terminal bookings are deleted immediately; confirmed no-shows are
+-- deleted by the scheduled 7-day job. Other data retention is pending approval.
