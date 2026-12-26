@@ -14,7 +14,8 @@
   var isProduction =
     host === "bengkellevi.vercel.app" || host === "www.bengkellevi.vercel.app";
   var isStagingPreview =
-    host === "bengkellevi-git-feat-migration-v0-5-draft.vercel.app";
+    host === "bengkellevi-git-feat-migration-v0-5-draft.vercel.app" ||
+    /^bengkellevi-[a-z0-9]+-sangavril\.vercel\.app$/.test(host);
 
   var config = isProduction ? production : isStagingPreview ? staging : null;
 
