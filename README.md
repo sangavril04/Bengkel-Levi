@@ -56,6 +56,12 @@ python3 -m http.server 8000
 
 Situs statis ini tidak memakai build step atau dependensi runtime.
 
+## Deploy otomatis
+
+Deploy ke Vercel otomatis saat push ke `main` (koneksi Vercel ke GitHub repo). PR dapat memiliki preview deployment.
+
+> Menjalankan lokal tetap bisa terhubung ke database produksi karena file JS mengkonfigurasi URL Supabase dan key publik. Jangan commit key `service_role` atau secret apa pun.
+
 ## Pembersihan
 
 Sisa React/Vite lama (`src/`, `package.json`, `package-lock.json`), `measure.js`, `measure.py`, dan file `*,` sudah dihapus. Folder `bengkel-levi-website (2)/` juga sudah dipindah isinya ke repo root dan dihapus.
