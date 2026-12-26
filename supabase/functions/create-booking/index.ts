@@ -1,17 +1,23 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-  const ip =
-    req.headers.get("cf-connecting-ip")?.trim() ||
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    "unknown";
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const TURNSTILE_SECRET = Deno.env.get("TURNSTILE_SECRET")!;
+const RATE_LIMIT_HMAC_SECRET = Deno.env.get("RATE_LIMIT_HMAC_SECRET")!;
 
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
 });
 
+// Produksi, alias branch, dan preview deployment. Dipakai oleh OPTIONS dan respons biasa.
+const isAllowedOrigin = (origin: string) =>
+  origin === "https://bengkellevi.vercel.app" ||
+  origin === "https://bengkellevi-git-feat-migration-v0-5-draft.vercel.app" ||
+  /^https:\/\/bengkellevi-[a-z0-9]+-sangavril\.vercel\.app$/.test(origin);
+
 const json = (body: unknown, status = 200, req?: Request) => {
   const origin = req?.headers.get("origin") ?? "";
-  const allowed = /^https:\/\/bengkellevi\.vercel\.app$/.test(origin);
+  const allowed = isAllowedOrigin(origin);
   const cors: Record<string, string> = {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": allowed ? origin : "",
@@ -42,8 +48,7 @@ async function sha256(value: string): Promise<string> {
 async function checkRateLimit(ipHash: string) {
   // 3 attempts per 10 minutes per IP, 10 per 24 hours per IP.
   for (const windowSeconds of [600, 86400]) {
-const ms = windowSeconds * 1000;
-    const windowStart = new Date(Math.floor(Date.now() / ms) * ms);
+    const windowStart = new Date(Math.floor(Date.now() / (windowSeconds * 1000)) * windowSeconds * 1000);
     const { data, error } = await admin.rpc("increment_booking_rate_limit", {
       p_ip_hash: ipHash,
       p_window_seconds: windowSeconds,
@@ -59,7 +64,7 @@ Deno.serve(async (req: Request) => {
   try {
   if (req.method === "OPTIONS") {
     const origin = req.headers.get("origin") ?? "";
-    const allowed = /^https:\/\/bengkellevi-[a-z0-9]+-sangavril\.vercel\.app$/.test(origin);
+    const allowed = isAllowedOrigin(origin);
     return new Response(null, {
       status: allowed ? 204 : 403,
       headers: {
@@ -84,10 +89,8 @@ Deno.serve(async (req: Request) => {
   const token = body.turnstile_token || body.p?.turnstile_token;
   if (!token) return json({ error: "Token Turnstile diperlukan" }, 400, req);
 
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
+  // Jangan pakai x-forwarded-for: nilai pertamanya bisa dikirim klien.
+  const ip = req.headers.get("cf-connecting-ip")?.trim() || "unknown";
   const ipHash = await hmacSha256Hex(RATE_LIMIT_HMAC_SECRET, ip);
 
   const verify = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -95,7 +98,7 @@ Deno.serve(async (req: Request) => {
     body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token }),
   });
   const verification = await verify.json().catch(() => ({ success: false }));
-  if (!verification.success) return json({ error: "Verifikasi Turnstile gagal" }, 400);
+  if (!verification.success) return json({ error: "Verifikasi Turnstile gagal" }, 400, req);
 
   try {
     if (!(await checkRateLimit(ipHash))) {
