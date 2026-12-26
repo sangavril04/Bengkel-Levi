@@ -55,6 +55,7 @@ async function checkRateLimit(ipHash: string) {
 }
 
 Deno.serve(async (req: Request) => {
+  try {
   if (req.method === "OPTIONS") {
     const origin = req.headers.get("origin") ?? "";
     const allowed = /^https:\/\/bengkellevi-[a-z0-9]+-sangavril\.vercel\.app$/.test(origin);
@@ -117,5 +118,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Permintaan gagal diproses." }, 400, req);
   }
 
-  return json(data);
+  return json(data, 200, req);
+  } catch (e) {
+    return json({ error: "Kesalahan server. Coba lagi atau hubungi WhatsApp." }, 500, req);
+  }
 });
