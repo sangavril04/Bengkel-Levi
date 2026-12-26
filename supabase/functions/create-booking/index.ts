@@ -9,11 +9,18 @@ const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false },
 });
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" },
-  });
+const json = (body: unknown, status = 200, req?: Request) => {
+  const origin = req?.headers.get("origin") ?? "";
+  const allowed = /^https:\/\/bengkellevi-[a-z0-9]+-sangavril\.vercel\.app$/.test(origin);
+  const cors: Record<string, string> = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": allowed ? origin : "",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+    "Vary": "Origin",
+  };
+  return new Response(JSON.stringify(body), { status, headers: cors });
+};
 
 async function hmacSha256Hex(secret: string, value: string): Promise<string> {
   const key = await crypto.subtle.importKey(
@@ -49,27 +56,31 @@ async function checkRateLimit(ipHash: string) {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
+    const origin = req.headers.get("origin") ?? "";
+    const allowed = /^https:\/\/bengkellevi-[a-z0-9]+-sangavril\.vercel\.app$/.test(origin);
     return new Response(null, {
+      status: allowed ? 204 : 403,
       headers: {
-        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Origin": allowed ? origin : "",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+        "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+        "Vary": "Origin",
       },
     });
   }
 
-  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-  if (!TURNSTILE_SECRET) return json({ error: "Turnstile belum dikonfigurasi" }, 503);
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, req);
+  if (!TURNSTILE_SECRET) return json({ error: "Turnstile belum dikonfigurasi" }, 503, req);
 
   let body: any;
   try {
     body = await req.json();
   } catch {
-    return json({ error: "JSON tidak valid" }, 400);
+    return json({ error: "JSON tidak valid" }, 400, req);
   }
 
   const token = body.turnstile_token || body.p?.turnstile_token;
-  if (!token) return json({ error: "Token Turnstile diperlukan" }, 400);
+  if (!token) return json({ error: "Token Turnstile diperlukan" }, 400, req);
 
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -86,10 +97,10 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (!(await checkRateLimit(ipHash))) {
-      return json({ error: "Terlalu banyak permintaan. Coba lagi nanti." }, 429);
+      return json({ error: "Terlalu banyak permintaan. Coba lagi nanti." }, 429, req);
     }
   } catch (e) {
-    return json({ error: "Rate limit belum siap. Coba lagi." }, 503);
+    return json({ error: "Rate limit belum siap. Coba lagi." }, 503, req);
   }
 
   const { data, error } = await admin.rpc("create_booking_v2", {
@@ -98,12 +109,12 @@ Deno.serve(async (req: Request) => {
   if (error) {
     const message = String(error.message || "");
     if (message.indexOf("Kuota harian") !== -1) {
-      return json({ error: "Kuota permintaan hari ini sudah penuh." }, 429);
+      return json({ error: "Kuota permintaan hari ini sudah penuh." }, 429, req);
     }
     if (message.indexOf("Batas 5 permintaan") !== -1) {
-      return json({ error: "Anda sudah mengirim 5 permintaan hari ini." }, 429);
+      return json({ error: "Anda sudah mengirim 5 permintaan hari ini." }, 429, req);
     }
-    return json({ error: "Permintaan gagal diproses." }, 400);
+    return json({ error: "Permintaan gagal diproses." }, 400, req);
   }
 
   return json(data);
