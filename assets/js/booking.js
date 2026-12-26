@@ -169,14 +169,30 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
       if (turnstileWidget && window.turnstile) window.turnstile.reset(turnstileWidget);
       setSubmitEnabled(false);
       if (error) {
-        const message = String(error.message || "");
-        if (message.indexOf("Kuota harian") !== -1) {
+        let safe = "Gagal mengirim permintaan. Coba lagi atau hubungi WhatsApp.";
+        try {
+          const ctx = error.context;
+          if (ctx && typeof ctx.text === "function") {
+            const body = await ctx.text();
+            if (body) {
+              try {
+                const parsed = JSON.parse(body);
+                safe = parsed.error || safe;
+              } catch {
+                safe = body.slice(0, 300);
+              }
+            }
+          }
+        } catch {
+          // Keep safe fallback.
+        }
+        if (safe.indexOf("Kuota harian") !== -1) {
           throw new Error("Kuota permintaan hari ini sudah penuh. Silakan hubungi WhatsApp atau coba lagi besok.");
         }
-        if (message.indexOf("Batas 5 permintaan") !== -1) {
+        if (safe.indexOf("Batas 5 permintaan") !== -1) {
           throw new Error("Anda sudah mengirim 5 permintaan hari ini. Tunggu konfirmasi atau hubungi WhatsApp.");
         }
-        throw new Error(message || "Gagal mengirim permintaan. Coba lagi atau hubungi WhatsApp.");
+        throw new Error(safe);
       }
 
       const bookingId = result && result.booking_id ? String(result.booking_id) : "";
