@@ -1,7 +1,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    req.headers.get("cf-connecting-ip")?.trim() ||
+    "unknown";
 const TURNSTILE_SECRET = Deno.env.get("TURNSTILE_SECRET")!;
 const RATE_LIMIT_HMAC_SECRET = Deno.env.get("RATE_LIMIT_HMAC_SECRET")!;
 

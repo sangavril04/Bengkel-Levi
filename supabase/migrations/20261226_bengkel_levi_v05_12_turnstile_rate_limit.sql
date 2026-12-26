@@ -62,7 +62,7 @@ $$;
 revoke all on table public.booking_rate_limits from anon, authenticated;
 revoke execute on function public.increment_booking_rate_limit(text, integer, timestamptz) from anon, authenticated;
 revoke execute on function public.cleanup_booking_rate_limits() from anon, authenticated;
-revoke execute on function public.create_booking_v2(jsonb) from anon;
+revoke execute on function public.create_booking_v2(jsonb) from public, anon, authenticated;
 
 alter table public.booking_rate_limits enable row level security;
 grant all on table public.booking_rate_limits to service_role;
@@ -79,3 +79,4 @@ alter default privileges in schema public revoke all on tables from anon, authen
 alter default privileges in schema public revoke all on functions from anon, authenticated;
 
 commit;
+grant execute on function public.create_booking_v2(jsonb) to service_role;
