@@ -1,10 +1,13 @@
 -- Disable the old bengkel-purge-old-bookings cron job idempotently.
--- This prevents the legacy purge from deleting confirmed bookings after 7 days.
--- Safe to run on empty databases and on databases that never had the job.
+-- The old purge job deletes bookings older than 1 month, not 7 days.
+-- Safe when pg_cron is not installed.
 
-do $$
-begin
-  delete from cron.job where jobname = 'bengkel-purge-old-bookings';
-exception when others then
-  null;
-end $$;
+DO $$
+BEGIN
+  IF to_regclass('cron.job') IS NOT NULL THEN
+    IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'bengkel-purge-old-bookings') THEN
+      PERFORM cron.unschedule('bengkel-purge-old-bookings');
+    END IF;
+  END IF;
+END
+$$;
