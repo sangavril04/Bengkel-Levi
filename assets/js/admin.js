@@ -166,13 +166,18 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
         "Silakan balas pesan ini untuk konfirmasi atau perubahan jadwal."
       ].join("\n");
       const waUrl = "https://wa.me/" + waNumber(row.phone_raw) + "?text=" + encodeURIComponent(waText);
-      const actions = (statusActions[row.booking_status] || []).map(function (action) {
+      let actionsList = statusActions[row.booking_status] || [];
+      if (row.booking_status === "confirmed" && row.needs_review) {
+        actionsList = actionsList.concat([{ action: "no_show", label: "Tidak datang" }]);
+      }
+      const actions = actionsList.map(function (action) {
         return '<button type="button" class="admin-action" data-action="' + esc(action.action) +
           '" data-id="' + esc(row.id) + '" data-vehicle="' + esc(row.vehicle_id) +
           '" data-date="' + esc(row.service_date) + '">' + esc(action.label) + "</button>";
       }).join("");
       const statusCell = '<span class="status status-' + esc(row.booking_status) + '">' +
-        esc(statusLabel(row.booking_status)) + "</span>";
+        esc(statusLabel(row.booking_status)) + "</span>" +
+        (row.needs_review ? ' <span style="color:#b45309;font-weight:600;margin-left:.25rem;">Perlu diperiksa</span>' : "");
 
       return [
         "<tr>",
@@ -283,6 +288,19 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
           p_cost: costText ? Number(costText.replace(/[^0-9.-]/g, "")) || null : null
         });
         if (error) alert("Gagal menyelesaikan: " + error.message);
+        else await loadBookings();
+        return;
+      }
+
+      if (action === "no_show") {
+        const reason = window.prompt("Alasan tidak datang:");
+        if (!reason) return;
+        if (!window.confirm("Catat tidak datang dan hapus booking? Tindakan ini tidak bisa dibatalkan.")) return;
+        const { error } = await supabase.rpc("no_show_booking_staff_v2", {
+          p_booking_id: id,
+          p_reason: reason
+        });
+        if (error) alert("Gagal menandai tidak datang: " + error.message);
         else await loadBookings();
         return;
       }
