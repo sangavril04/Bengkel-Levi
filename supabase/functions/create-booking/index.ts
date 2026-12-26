@@ -16,7 +16,7 @@ const json = (body: unknown, status = 200, req?: Request) => {
     "Content-Type": "application/json",
     "Access-Control-Allow-Origin": allowed ? origin : "",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+    "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type, x-supabase-api-version",
     "Vary": "Origin",
   };
   return new Response(JSON.stringify(body), { status, headers: cors });
@@ -63,7 +63,7 @@ Deno.serve(async (req: Request) => {
       headers: {
         "Access-Control-Allow-Origin": allowed ? origin : "",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
-        "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+        "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type, x-supabase-api-version",
         "Vary": "Origin",
       },
     });
