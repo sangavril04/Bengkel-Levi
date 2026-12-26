@@ -60,6 +60,13 @@
         Status sistem: <strong id="status-value">Menunggu konfirmasi</strong>
       </p>
 
+      <form id="cancel-form" hidden>
+        <label for="cancel-reason">Alasan batal</label>
+        <textarea id="cancel-reason" name="reason" rows="3" maxlength="1000" required></textarea>
+        <button id="cancel-submit" type="submit" class="btn btn-line">Batalkan booking</button>
+        <p id="cancel-message" class="note" role="status"></p>
+      </form>
+
       <div class="actions">
         <a id="wa-link" class="btn btn-gold" href="#" hidden>Lanjut ke WhatsApp</a>
         <a id="primary-link" class="btn btn-line" href="booking.html">Buka formulir</a>
@@ -76,8 +83,10 @@
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
-    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash.replace(/^#/, "");
+    const params = new URLSearchParams(hash || window.location.search);
     const ref = (params.get("ref") || "").trim();
+    const token = (params.get("token") || "").trim();
     const state = document.getElementById("state");
     const title = document.getElementById("title");
     const description = document.getElementById("description");
@@ -87,6 +96,10 @@
     const statusValue = document.getElementById("status-value");
     const waLink = document.getElementById("wa-link");
     const primaryLink = document.getElementById("primary-link");
+    const cancelForm = document.getElementById("cancel-form");
+    const cancelReason = document.getElementById("cancel-reason");
+    const cancelSubmit = document.getElementById("cancel-submit");
+    const cancelMessage = document.getElementById("cancel-message");
 
     function showMissing(message) {
       state.textContent = "Formulir belum dikirim";
@@ -97,6 +110,7 @@
       statusLine.hidden = true;
       waLink.hidden = true;
       primaryLink.textContent = "Buka formulir";
+      if (cancelForm) cancelForm.hidden = true;
     }
 
     if (!window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
@@ -104,19 +118,22 @@
       throw new Error("missing supabase config");
     }
 
-    if (!ref || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref)) {
-      showMissing("Referensi tidak valid. Silakan buka formulir dan kirim ulang bila perlu.");
-      throw new Error("invalid ref");
+    if (!ref || !token || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ref)) {
+      showMissing("Tautan status tidak lengkap. Buka tautan yang mengandung referensi dan token, atau kirim ulang formulir.");
+      throw new Error("incomplete status link");
     }
 
     const supabase = createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY, {
       auth: { persistSession: false }
     });
 
-    const { data, error } = await supabase.rpc("get_booking_status", { p_ref: ref });
+    const { data, error } = await supabase.rpc("get_booking_status_v2", {
+      p_ref: ref,
+      p_token: token
+    });
 
     if (error || !data || data.found !== true) {
-      showMissing("Referensi tidak ditemukan. Silakan periksa kembali atau hubungi bengkel.");
+      showMissing("Referensi/token tidak ditemukan. Silakan periksa tautan atau hubungi bengkel.");
       throw new Error("status not found");
     }
 
@@ -131,6 +148,42 @@
     waLink.hidden = false;
     waLink.href = "https://wa.me/6287811128333?text=" + encodeURIComponent("Halo Bengkel Levi, saya mengirim permintaan. Referensi: " + ref);
     primaryLink.textContent = "Isi formulir lagi";
+
+    if (cancelForm) {
+      cancelForm.hidden = data.terminal === true;
+      if (cancelForm.hidden) {
+        cancelMessage.textContent = "";
+      }
+    }
+
+    if (cancelForm) {
+      cancelForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const reason = cancelReason.value.trim();
+        if (!reason) {
+          cancelMessage.textContent = "Isi alasan batal.";
+          return;
+        }
+        cancelSubmit.disabled = true;
+        cancelMessage.textContent = "Memproses pembatalan...";
+        const { data: cancelData, error: cancelError } = await supabase.rpc("cancel_booking_v2", {
+          p_booking_id: ref,
+          p_token: token,
+          p_reason: reason
+        });
+        if (cancelError) {
+          cancelMessage.textContent = "Gagal membatalkan: " + cancelError.message;
+          cancelSubmit.disabled = false;
+          return;
+        }
+        cancelForm.hidden = true;
+        statusValue.textContent = "Dibatalkan";
+        title.textContent = "Booking dibatalkan";
+        description.textContent = "Booking Anda dibatalkan dan dihapus dari jadwal aktif. Riwayat batal tersimpan.";
+        cancelMessage.textContent = "";
+        cancelSubmit.disabled = false;
+      });
+    }
   </script>
 </body>
 </html>

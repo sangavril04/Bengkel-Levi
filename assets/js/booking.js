@@ -24,6 +24,16 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     { auth: { persistSession: false } }
   );
 
+  const privacyNoticeVersion = "v1";
+  const idempotencyKey = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
+
+  function statusUrl(ref, token) {
+    return "booking-status.html#ref=" + encodeURIComponent(ref)
+      + "&token=" + encodeURIComponent(token);
+  }
+
   function showError(message) {
     if (!errorBox) return;
     errorBox.textContent = message;
@@ -75,11 +85,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
       vehicle_model: String(data.get("vehicle_model") || "").trim() || null,
       vehicle_year: data.get("vehicle_year") ? Number(data.get("vehicle_year")) : null,
       service: String(data.get("service") || "").trim(),
-      preferred_date: data.get("preferred_date") || null,
+      service_date: data.get("preferred_date") || null,
       preferred_time: data.get("preferred_time") || null,
       notes: String(data.get("notes") || "").trim() || null,
       website: String(data.get("website") || "").trim(),
-      consent: data.get("consent") === "on"
+      consent: data.get("consent") === "on",
+      privacy_notice_version: privacyNoticeVersion,
+      privacy_acknowledged: data.get("consent") === "on",
+      idempotency_key: idempotencyKey
     };
 
     if (payload.website) {
@@ -104,7 +117,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     submitButton.textContent = "Mengirim...";
 
     try {
-      const { data: result, error } = await supabase.rpc("create_booking", { p: payload });
+      const { data: result, error } = await supabase.rpc("create_booking_v2", { p: payload });
       if (error) {
         const message = String(error.message || "");
         if (message.indexOf("Kuota harian") !== -1) {
@@ -116,30 +129,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
         throw new Error(message || "Gagal mengirim permintaan. Coba lagi atau hubungi WhatsApp.");
       }
 
-      const id = result && result.id ? String(result.id) : "";
-      if (id) {
-        window.location.assign("booking-status.html?ref=" + encodeURIComponent(id));
+      const bookingId = result && result.booking_id ? String(result.booking_id) : "";
+      const token = result && result.token
+        ? String(result.token)
+        : (sessionStorage.getItem("bl_token") || "");
+      if (bookingId && token) {
+        sessionStorage.setItem("bl_token", token);
+        window.location.assign(statusUrl(bookingId, token));
         return;
       }
 
-      form.hidden = true;
-      if (successBox) successBox.hidden = false;
-
-      const message = [
-        "Halo Bengkel Levi,",
-        "Saya " + payload.customer_name + ".",
-        "Saya mengirim permintaan servis melalui website.",
-        "Layanan: " + payload.service,
-        "Kendaraan: " + [payload.vehicle_make, payload.vehicle_model, payload.vehicle_year].filter(Boolean).join(" ") || "-",
-        "Tanggal/jam preferensi: " + (payload.preferred_date || "-") + " " + (payload.preferred_time || "-"),
-        "Catatan: " + (payload.notes || "-")
-      ].join("\n");
-
-      const waLink = document.getElementById("wa-confirm");
-      if (waLink) {
-        waLink.href = "https://wa.me/" + toWaNumber(waNumber) + "?text=" + encodeURIComponent(message);
-        waLink.hidden = false;
-      }
+      showError("Permintaan sudah dikirim, tapi tautan status belum lengkap. Hubungi bengkel dan siapkan nomor referensi Anda.");
     } catch (err) {
       showError(err.message || "Gagal mengirim permintaan. Coba lagi atau hubungi WhatsApp.");
     } finally {

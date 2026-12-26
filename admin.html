@@ -78,13 +78,8 @@
           <label for="filter-status">Filter status</label>
           <select id="filter-status">
             <option value="all">Semua</option>
-            <option value="needs_action">Perlu tindakan</option>
-            <option value="menunggu">Menunggu</option>
-            <option value="belum_dikonfirmasi">Belum dikonfirmasi</option>
-            <option value="sudah_dikonfirmasi">Sudah dikonfirmasi</option>
-            <option value="sedang_dikerjakan">Sedang dikerjakan</option>
-            <option value="selesai">Selesai</option>
-            <option value="dibatalkan">Dibatalkan</option>
+            <option value="pending">Menunggu</option>
+            <option value="confirmed">Sudah dikonfirmasi</option>
           </select>
         </div>
       </div>
@@ -105,6 +100,21 @@
         </table>
         <div id="bookings-empty" class="empty" hidden>Belum ada permintaan.</div>
       </div>
+
+      <div class="toolbar" style="margin-top: 1rem; align-items: end;">
+        <div>
+          <h2>Riwayat per nomor HP</h2>
+          <p class="muted" style="margin: .25rem 0 0;">Hanya staf. Menampilkan customer, kendaraan, servis, dan batal.</p>
+        </div>
+        <div style="display: flex; gap: .5rem; align-items: end; flex-wrap: wrap;">
+          <div>
+            <label for="phone-input">Nomor HP</label>
+            <input id="phone-input" type="tel" placeholder="0812..." autocomplete="off">
+          </div>
+          <button id="phone-search" class="primary" type="button">Lihat riwayat</button>
+        </div>
+      </div>
+      <pre id="phone-history" class="muted" style="white-space: pre-wrap; background: #f8fafc; border: 1px solid #dbe3ec; border-radius: .75rem; padding: 1rem;">Masukkan nomor HP, lalu tekan “Lihat riwayat”.</pre>
     </section>
   </main>
 
