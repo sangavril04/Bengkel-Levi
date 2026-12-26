@@ -28,7 +28,7 @@ create or replace function public.create_booking_v2(p jsonb)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_name text;
@@ -261,7 +261,7 @@ create or replace function public.get_booking_status_v2(p_ref uuid, p_token text
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_status text;
@@ -347,7 +347,7 @@ create or replace function public.cancel_booking_v2(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_customer_id uuid;
@@ -457,7 +457,7 @@ create or replace function public.cancel_booking_staff_v2(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_customer_id uuid;
@@ -568,7 +568,7 @@ create or replace function public.service_completion_v2(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_customer_id uuid;
@@ -664,7 +664,7 @@ create or replace function public.confirm_booking_v2(p_booking_id uuid)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_status text;
@@ -713,7 +713,7 @@ create or replace function public.admin_bookings_v2()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 begin
   if not public.is_staff() then
@@ -743,7 +743,7 @@ create or replace function public.purge_no_shows_v2()
 returns integer
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_count integer := 0;
@@ -804,7 +804,7 @@ create or replace function public.purge_retention_v2()
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_outbox integer;
@@ -870,7 +870,7 @@ create or replace function public.staff_phone_history_v2(p_phone text)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public, pg_temp
+set search_path = public, extensions, pg_temp
 as $$
 declare
   v_norm text;
