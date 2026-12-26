@@ -9,6 +9,7 @@ Project produksi: `mvslizfzblssgcwohuty`. URL: `https://bengkellevi.vercel.app`.
 - Urutan deploy: (1) migration 12, (2) Edge Function `create-booking`, (3) set secret dashboard, (4) uji preview, (5) aktifkan form. Rollback: nonaktifkan Edge Function/pemanggilan, balik migration 12 (`drop` tabel/fungsi/cron), restore grants dari `docs/produksi-privilege-hygiene.rollback.sql` bila perlu.
 - Cek `staff_roles.active` untuk akun admin yang dipakai; `is_staff` harus `true`. Admin non-active = jangan lanjut.
 - Cek status pendaftaran publik produksi (read-only): `disable_signup` di auth config. Jika `false`/publik aktif, matikan pendaftaran publik sebelum rilis; jangan ubah saat uji.
+- **Sitekey Turnstile produksi masih kosong** (`window.TURNSTILE_SITEKEY = ""` untuk produksi). Wajib diisi sitekey produksi di `assets/js/config.js` sebelum rilis; jangan memakai sitekey tes.
 - Secret dashboard: Turnstile secret/sitekey, email provider (jika dipilih), service role hanya di dashboard/EC; jangan di chat/repo.
 - Simpan kredensial lokal (0600, di luar repo); bukan data pelanggan.
 

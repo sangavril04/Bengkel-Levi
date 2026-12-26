@@ -32,12 +32,18 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
   let turnstileToken = "";
   let turnstileWidget = null;
 
+  function setSubmitEnabled(enabled) {
+    if (submitButton) submitButton.disabled = !enabled;
+  }
+
   function onTurnstileSuccess(token) {
     turnstileToken = token;
+    setSubmitEnabled(true);
   }
 
   function onTurnstileError() {
     turnstileToken = "";
+    setSubmitEnabled(false);
   }
 
   function initTurnstile() {
@@ -49,6 +55,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
     if (!container) return;
     if (!window.TURNSTILE_SITEKEY) {
       showError("Turnstile belum dikonfigurasi untuk host ini.");
+      setSubmitEnabled(false);
       return;
     }
     turnstileWidget = window.turnstile.render(container, {
@@ -57,6 +64,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
       "expired-callback": onTurnstileError,
       "error-callback": onTurnstileError,
     });
+    setSubmitEnabled(false);
   }
 
   initTurnstile();
@@ -159,6 +167,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
       });
       turnstileToken = "";
       if (turnstileWidget && window.turnstile) window.turnstile.reset(turnstileWidget);
+      setSubmitEnabled(false);
       if (error) {
         const message = String(error.message || "");
         if (message.indexOf("Kuota harian") !== -1) {
