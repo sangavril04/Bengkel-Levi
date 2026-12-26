@@ -64,6 +64,17 @@ revoke execute on function public.increment_booking_rate_limit(text, integer, ti
 revoke execute on function public.cleanup_booking_rate_limits() from anon, authenticated;
 revoke execute on function public.create_booking_v2(jsonb) from anon;
 
+alter table public.booking_rate_limits enable row level security;
+grant all on table public.booking_rate_limits to service_role;
+grant execute on function public.increment_booking_rate_limit(text, integer, timestamptz) to service_role;
+grant execute on function public.cleanup_booking_rate_limits() to service_role;
+
+select cron.schedule(
+  'cleanup_booking_rate_limits',
+  '* * * * *',
+  $$select public.cleanup_booking_rate_limits();$$
+);
+
 alter default privileges in schema public revoke all on tables from anon, authenticated;
 alter default privileges in schema public revoke all on functions from anon, authenticated;
 

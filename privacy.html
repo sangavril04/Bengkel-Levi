@@ -42,7 +42,7 @@
     <li>Data transaksi/pembayaran bila tersedia, tanpa menyimpan data kartu kredit di sistem bengkel.</li>
     <li>Data akun/akses bila Anda mendaftar atau memakai layanan online.</li>
     <li>Data teknis (IP, waktu, jenis permintaan) untuk keamanan dan kepatuhan.</li>
-    <li>Hash IP (SHA-256) untuk rate limit/keamanan; alamat IP asli tidak disimpan untuk keperluan ini.</li>
+    <li>Hash IP HMAC-SHA-256 (secret Edge Function) untuk rate limit/keamanan; alamat IP asli tidak disimpan untuk keperluan ini.</li>
   </ul>
 
   <h2>2. Alasan pemrosesan</h2>
@@ -62,7 +62,7 @@
     <li>Daftar tunggu (<code>waiting_list</code>): <strong>30 hari</strong> setelah tanggal diminta.</li>
     <li>Tugas kontak: kedaluwarsa 7 hari setelah jatuh tempo 1 hari.</li>
     <li>Data akun: selama akun aktif, lalu sesuai kewajiban hukum dan cadangan.</li>
-    <li>Hash IP untuk rate limit: <strong>1 hari</strong>; baris hash dihapus setelah masa simpan.</li>
+    <li>Hash IP HMAC-SHA-256 untuk rate limit: <strong>1 hari</strong>; cron membersihkan baris kedaluwarsa.</li>
     <li>Cadangan: <span class="isi"><b>[Masa simpan cadangan]</b></span> setelah data dihapus dari sistem utama.</li>
   </ul>
 
