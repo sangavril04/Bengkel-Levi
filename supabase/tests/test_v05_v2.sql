@@ -464,6 +464,7 @@ declare
   old_hist uuid;
   old_vehicle uuid;
 begin
+  d := d + ((8 - extract(isodow from d))::int) % 7;
   for j in 1..5 loop
     r := public._v2_create('Purge Customer ' || j, phone, d, '16:00:00', 'purge8-' || j, 'B 8000 STU 1' || j);
     insert into v2_bookings (i, booking_id, token, customer_id, vehicle_id, service_date, idem)
@@ -677,7 +678,7 @@ begin
   insert into public.staff_roles (user_id, role) values (staff, 'admin')
   on conflict (user_id) do nothing;
 
-  r := public._v2_create('Staff Cancel Customer', phone, d, '18:00:00', 'staffcancel-1', 'B 9100 STF 1');
+  r := public._v2_create('Staff Cancel Customer', phone, d, '09:00:00', 'staffcancel-1', 'B 9100 STF 1');
   bid := (r->>'booking_id')::uuid;
   vid := (select vehicle_id from public.bookings_v2 where id = bid);
 
@@ -697,7 +698,7 @@ begin
   end if;
 
   -- Completed booking cannot be staff-cancelled.
-  r := public._v2_create('Staff Complete Customer', phone, d, '18:30:00', 'staffcancel-2', 'B 9100 STF 2');
+  r := public._v2_create('Staff Complete Customer', phone, d, '09:30:00', 'staffcancel-2', 'B 9100 STF 2');
   bid := (r->>'booking_id')::uuid;
   vid := (select vehicle_id from public.bookings_v2 where id = bid);
   perform public.confirm_booking_v2(bid);
@@ -749,7 +750,7 @@ begin
   insert into public.staff_roles (user_id, role) values (staff, 'admin')
   on conflict (user_id) do nothing;
 
-  r := public._v2_create('History Customer', phone, d, '19:00:00', 'history-1', 'B 9200 HIS 1');
+  r := public._v2_create('History Customer', phone, d, '10:00:00', 'history-1', 'B 9200 HIS 1');
   bid := (r->>'booking_id')::uuid;
   vid := (select vehicle_id from public.bookings_v2 where id = bid);
 
@@ -757,7 +758,7 @@ begin
   perform public.confirm_booking_v2(bid);
   perform public.service_completion_v2(bid, vid, d, 'Perawatan & Servis Berkala', 'history complete', 2000, 75000);
 
-  r := public._v2_create('History Customer', phone, d, '19:30:00', 'history-2', 'B 9200 HIS 2');
+  r := public._v2_create('History Customer', phone, d, '10:30:00', 'history-2', 'B 9200 HIS 2');
   bid := (r->>'booking_id')::uuid;
   perform public.cancel_booking_v2(bid, r->>'token', 'history cancel');
 
@@ -940,6 +941,61 @@ begin
   end if;
 
   raise notice 'T12 PASS: retention windows applied, recent rows kept';
+end $$;
+
+-- T13: four services only; Monday-Saturday 08:00-17:00 Jakarta.
+do $$
+declare
+  d date := (now() at time zone 'Asia/Jakarta')::date + 10;
+  valid_date date := d + ((8 - extract(isodow from d))::int) % 7;
+  sunday_date date := valid_date + (7 - extract(isodow from valid_date))::int;
+  r jsonb;
+begin
+  begin
+    perform public.create_booking_v2(jsonb_build_object(
+      'customer_name', 'Validation Service',
+      'phone', '0812900000001',
+      'service', 'Lainnya / konsultasi',
+      'service_date', valid_date,
+      'preferred_time', '09:00:00',
+      'vehicle_make', 'Honda',
+      'vehicle_model', 'Jazz',
+      'vehicle_year', '2025',
+      'privacy_notice_version', 'v1',
+      'privacy_acknowledged', true,
+      'idempotency_key', 'val13-service'
+    ));
+    raise exception 'T13 INVALID SERVICE ACCEPTED';
+  exception when others then
+    if sqlstate <> '22023' then
+      raise exception 'T13 INVALID SERVICE WRONG ERROR: % (%)', sqlerrm, sqlstate;
+    end if;
+  end;
+
+  begin
+    perform public._v2_create('Validation Sunday', '0812900000002', sunday_date, '09:00:00', 'val13-sunday');
+    raise exception 'T13 SUNDAY ACCEPTED';
+  exception when others then
+    if sqlstate <> '22023' then
+      raise exception 'T13 SUNDAY WRONG ERROR: % (%)', sqlerrm, sqlstate;
+    end if;
+  end;
+
+  begin
+    perform public._v2_create('Validation Late', '0812900000003', valid_date, '17:30:00', 'val13-late');
+    raise exception 'T13 LATE ACCEPTED';
+  exception when others then
+    if sqlstate <> '22023' then
+      raise exception 'T13 LATE WRONG ERROR: % (%)', sqlerrm, sqlstate;
+    end if;
+  end;
+
+  r := public._v2_create('Validation Valid', '0812900000004', valid_date + 7, '08:00:00', 'val13-valid');
+  if r ->> 'booking_id' is null then
+    raise exception 'T13 VALID 08:00 MONDAY/ SATURDAY REJECTED';
+  end if;
+
+  raise notice 'T13 PASS: four services only, Mon-Sat 08:00-17:00, valid booking created';
 end $$;
 
 select 'ALL V2 TESTS PASSED' as result;
